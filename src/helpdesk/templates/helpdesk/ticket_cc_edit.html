@@ -1,6 +1,6 @@
 {% extends "helpdesk/base.html" %}
 
-{% load i18n %}
+{% load i18n bootstrap5_form %}
 
 {% block helpdesk_title %}{% translate "Edit Ticket CC" %}{% endblock %}
 
@@ -30,20 +30,8 @@
                 {% if form.errors %}
                     {% include 'helpdesk/include/alert_form_errors.html' %}
                 {% endif %}
-                {{ form.non_field_errors }}
                 <fieldset>
-                    <dl>
-                        {% for field in form %}
-                            <dt>{{ field.label_tag }}</dt>
-                            <dd>{{ field }}</dd>
-                            {% if field.errors %}
-                                <dd class="error">{{ field.errors }}</dd>
-                            {% endif %}
-                            {% if field.help_text %}
-                                <dd class="form_help_text">{{ field.help_text }}</dd>
-                            {% endif %}
-                        {% endfor %}
-                    </dl>
+                    {% bootstrap5_form form %}
                 </fieldset>
                 <button class="btn btn-primary" type="submit">{% translate "Save Ticket CC" %}</button>
                 <a href="{% url 'helpdesk:ticket_cc' ticket.id %}" class="btn btn-secondary">

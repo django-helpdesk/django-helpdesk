@@ -1492,8 +1492,7 @@ msgstr ""
 #: templates/helpdesk/include/ticket_followup_list.html:56
 #: templates/helpdesk/include/unassigned.html:85
 #: templates/helpdesk/include/unassigned.html:157
-#: templates/helpdesk/ticket_cc_list.html:41
-#: templates/helpdesk/ticket_cc_list.html:70
+#: templates/helpdesk/ticket_cc_list.html:66
 #: templates/helpdesk/ticket_desc_table.html:41
 #: templates/helpdesk/ticket_list.html:132
 msgid "Delete"
@@ -1526,7 +1525,7 @@ msgstr ""
 #: templates/helpdesk/public_view_form.html:27
 #: templates/helpdesk/ticket_cc_add.html:71
 #: templates/helpdesk/ticket_cc_add.html:95
-#: templates/helpdesk/ticket_cc_edit.html:50
+#: templates/helpdesk/ticket_cc_edit.html:38
 #: templates/helpdesk/ticket_list.html:224
 #: templates/helpdesk/ticket_list.html:292
 #: templates/helpdesk/ticket_list.html:318
@@ -1573,8 +1572,7 @@ msgstr ""
 
 #: templates/helpdesk/checklist_templates.html:40
 #: templates/helpdesk/include/ticket_followup_list.html:47
-#: templates/helpdesk/ticket_cc_list.html:40
-#: templates/helpdesk/ticket_cc_list.html:64
+#: templates/helpdesk/ticket_cc_list.html:63
 #: templates/helpdesk/ticket_desc_table.html:16
 msgid "Edit"
 msgstr ""
@@ -2388,6 +2386,7 @@ msgstr ""
 
 #: templates/helpdesk/include/unassigned.html:73
 #: templates/helpdesk/include/unassigned.html:145
+#: templates/helpdesk/ticket_cc_list.html:40
 #: templates/helpdesk/ticket_desc_table.html:12
 #: templates/helpdesk/ticket_list.html:106
 msgid "Actions"
@@ -3365,7 +3364,7 @@ msgstr ""
 
 #: templates/helpdesk/ticket_cc_add.html:69
 #: templates/helpdesk/ticket_cc_add.html:93
-#: templates/helpdesk/ticket_cc_edit.html:48
+#: templates/helpdesk/ticket_cc_edit.html:36
 msgid "Save Ticket CC"
 msgstr ""
 
@@ -3443,7 +3442,7 @@ msgstr ""
 msgid "Update?"
 msgstr ""
 
-#: templates/helpdesk/ticket_cc_list.html:92
+#: templates/helpdesk/ticket_cc_list.html:87
 #, python-format
 msgid "Return to <em>%(ticket_title)s</em>"
 msgstr ""

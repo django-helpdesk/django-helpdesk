@@ -37,8 +37,7 @@
                                     <th>{% translate "E-Mail Address or Helpdesk User" %}</th>
                                     <th class="text-center">{% translate "View?" %}</th>
                                     <th class="text-center">{% translate "Update?" %}</th>
-                                    <th class="text-center">{% translate "Edit" %}</th>
-                                    <th class="text-center">{% translate "Delete" %}</th>
+                                    <th class="text-center">{% translate "Actions" %}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -63,12 +62,8 @@
                                             <a href="{% url 'helpdesk:ticket_cc_edit' ticket.id person.id %}" class="btn btn-primary btn-sm">
                                                 {% translate "Edit" %}
                                             </a>
-                                        </td>
-                                        <td class="text-center">
-                                            <a href='{% url 'helpdesk:ticket_cc_del' ticket.id person.id %}'>
-                                                <button class="btn btn-danger btn-xs">
-                                                    {% translate "Delete" %}
-                                                </button>
+                                            <a href="{% url 'helpdesk:ticket_cc_del' ticket.id person.id %}" class="btn btn-danger btn-sm">
+                                                {% translate "Delete" %}
                                             </a>
                                         </td>
                                     </tr>
