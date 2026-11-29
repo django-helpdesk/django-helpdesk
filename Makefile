@@ -159,7 +159,7 @@ STATIC_DIR := src/helpdesk/static/helpdesk/vendor
 
 VENDORS := $(shell node get_deps.js | tr '\n[],' ' ')
 
-.PHONY: static-vendor setup-vendor-dirs
+.PHONY: static-vendor setup-vendor-dirs FORCE
 static-vendor: setup-vendor-dirs $(addprefix $(STATIC_DIR)/,$(VENDORS))
 	@echo "Static vendor copy complete for: $(VENDORS)"
 
@@ -170,7 +170,7 @@ setup-vendor-dirs:
 # A Pattern Rule for copying each vendor
 # This rule applies to every vendor listed in the VENDORS variable
 # TODO It would be worth experimenting with node -p "require.resolve('PACKAGE')"
-$(STATIC_DIR)/%:
+$(STATIC_DIR)/%: FORCE
 	@VENDOR_NAME=$*; \
 	DEST_DIR=$(STATIC_DIR)/$$VENDOR_NAME; \
 	SRC_DIR=node_modules/$$VENDOR_NAME; \
@@ -239,3 +239,5 @@ $(STATIC_DIR)/%:
 
 
 
+
+FORCE:
