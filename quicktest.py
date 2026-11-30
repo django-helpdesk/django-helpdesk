@@ -31,9 +31,9 @@ if __name__ == "__main__":
     # Make the base the e2e folder if trying to run e2e tests
     e2e_test_base = "tests/e2e"
     top_level = (
-        e2e_test_base
-        if any(e2e_test_base in test_path for test_path in args.tests)
-        else ""
+        str(Path(e2e_test_base))
+        if any(e2e_test_base in Path(test_path).as_posix() for test_path in args.tests)
+        else None
     )
     if top_level and len(args.tests) > 1:
         print(
