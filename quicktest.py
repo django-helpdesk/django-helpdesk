@@ -14,6 +14,7 @@ $ python quicktest.py -v 2 tests.<your_test_1> tests.<your_test_2>
 import argparse
 import os
 import sys
+from pathlib import Path
 
 import django
 from django.test.runner import DiscoverRunner
@@ -34,10 +35,16 @@ if __name__ == "__main__":
         if any(e2e_test_base in test_path for test_path in args.tests)
         else None
     )
-
+    if top_level and len(args.tests) > 1:
+        print(
+            "Using the E2E test path to run all E2E tests only supports a single argument."
+        )
+        sys.exit(True)
     print(f"Running tests using Django version {django.get_version()}...")
     os.environ["DJANGO_SETTINGS_MODULE"] = "tests.test_settings"
     django.setup()
-    test_runner = DiscoverRunner(verbosity=args.verbosity, top_level=top_level)
+    test_runner = DiscoverRunner(
+        verbosity=args.verbosity, top_level=str(Path(top_level))
+    )
     failures = test_runner.run_tests(args.tests)
     sys.exit(bool(failures))
