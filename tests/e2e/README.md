@@ -47,7 +47,7 @@ Or alternatively (use exact argument string shown even on Windows):
 uv run --group e2e quicktest.py -v 2 tests/e2e
 ```
 
-Run a specific test by specifiying the test
+Run a specific test by giving its full dotted path:
 
 ```bash
 uv run --group e2e quicktest.py -v 2 tests.e2e.test_staff_ticket_reply.StaffTicketReplyTests.test_customer_sees_staff_public_reply_after_reload
