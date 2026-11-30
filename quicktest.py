@@ -36,10 +36,9 @@ if __name__ == "__main__":
         else None
     )
     if top_level and len(args.tests) > 1:
-        print(
+        parser.error(
             "Using the E2E test path to run all E2E tests only supports a single argument."
         )
-        sys.exit(True)
     print(f"Running tests using Django version {django.get_version()}...")
     os.environ["DJANGO_SETTINGS_MODULE"] = "tests.test_settings"
     django.setup()
