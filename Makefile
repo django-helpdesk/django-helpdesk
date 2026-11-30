@@ -40,7 +40,7 @@ e2e_env:
 	$(UV) run --group e2e playwright install chromium
 	corepack enable
 	yarn install --immutable
-	make static-vendor
+	$(MAKE) static-vendor
 
 #: sync - Synchronize the environment with the project configuration
 .PHONY: sync
