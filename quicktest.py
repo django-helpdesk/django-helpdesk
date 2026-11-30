@@ -33,7 +33,7 @@ if __name__ == "__main__":
     top_level = (
         e2e_test_base
         if any(e2e_test_base in test_path for test_path in args.tests)
-        else None
+        else ""
     )
     if top_level and len(args.tests) > 1:
         print(
