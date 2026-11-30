@@ -43,8 +43,6 @@ if __name__ == "__main__":
     print(f"Running tests using Django version {django.get_version()}...")
     os.environ["DJANGO_SETTINGS_MODULE"] = "tests.test_settings"
     django.setup()
-    test_runner = DiscoverRunner(
-        verbosity=args.verbosity, top_level=str(Path(top_level))
-    )
+    test_runner = DiscoverRunner(verbosity=args.verbosity, top_level=top_level)
     failures = test_runner.run_tests(args.tests)
     sys.exit(bool(failures))
