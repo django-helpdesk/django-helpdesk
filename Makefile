@@ -83,8 +83,7 @@ test:
 #: test_e2e - Run test suites for the end-to-end testing.
 .PHONY: test_e2e
 test_e2e:
-	$(UV) run --group e2e --no-sync quicktest.py  -v 2  tests/e2e
-
+	$(UV) run --group e2e --no-sync quicktest.py -v 2 tests/e2e
 
 
 #: format - Run the PEP8 formatter.
