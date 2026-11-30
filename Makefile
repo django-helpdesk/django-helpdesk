@@ -37,7 +37,7 @@ e2e_env:
 	$(UV) sync --dev --group test --group e2e
 	$(UV) tool install pre-commit --with pre-commit-uv --force-reinstall
 	pre-commit install
-	$(UV) run --group e2e playwright install --with-deps chromium
+	$(UV) run --group e2e playwright install
 	corepack enable
 	yarn install --immutable
 	make static-vendor
