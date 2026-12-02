@@ -5,10 +5,10 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
-"@kurkle/color@npm:^0.3.0":
-  version: 0.3.4
-  resolution: "@kurkle/color@npm:0.3.4"
-  checksum: 10c0/0e9fd55c614b005c5f0c4c755bca19ec0293bc7513b4ea3ec1725234f9c2fa81afbc78156baf555c8b9cb0d305619253c3f5bca016067daeebb3d00ebb4ea683
+"@kurkle/color@npm:^0.6.6":
+  version: 0.6.6
+  resolution: "@kurkle/color@npm:0.6.6"
+  checksum: 10c0/ce7c1393621b5c8d51e51478ddb2390259af13e2673b5e10f145a468a5efc686e8c0072b6941fe58299817fac8f62576a7bdd4ab6ea218c9d85817e53b71bec8
   languageName: node
   linkType: hard
 
@@ -21,12 +21,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chart.js@npm:^4.6.1":
-  version: 4.6.1
-  resolution: "chart.js@npm:4.6.1"
+"chart.js@npm:^4.6.2":
+  version: 4.6.2
+  resolution: "chart.js@npm:4.6.2"
   dependencies:
-    "@kurkle/color": "npm:^0.3.0"
-  checksum: 10c0/442e3f3958ddbb217b19ec9f57f997f59695d5543af246a8023f3d373bdca494d67ed4dd080600fef71b0894441cd36d7eaebb8e164b2686a97ceef43d91faa4
+    "@kurkle/color": "npm:^0.6.6"
+  checksum: 10c0/ec73e734cfaa043c5f4511c77ce3056f624e307be922c0e8919e0be7c8cc636c76049c746f166ecb4dc1b0331b448e0e46e52e76f6bbe6fd55c8942725d5db91
   languageName: node
   linkType: hard
 
@@ -39,50 +39,50 @@ __metadata:
   languageName: node
   linkType: hard
 
-"datatables.net-bs5@npm:^3.1.5":
-  version: 3.1.5
-  resolution: "datatables.net-bs5@npm:3.1.5"
+"datatables.net-bs5@npm:^3.1.6":
+  version: 3.1.6
+  resolution: "datatables.net-bs5@npm:3.1.6"
   dependencies:
-    datatables.net: "npm:3.1.5"
-  checksum: 10c0/ad3db8cfbebac4a9ca6a0ce024ae5ba0c0908bbe0dc535dca23b7ddfba5651e168ca51b01db76a2cc244bea51ed2b52117211be83050fcea0936a54ddfff8bde
+    datatables.net: "npm:3.1.6"
+  checksum: 10c0/184112bd75158cc6cb9e8b5ea708dc3e74bc72ebfb63164d0f09d07bf10208673cf137ae00a9e4e26abc5ee0131cfbda3407335f0a8ce1ae9883db1864ad3179
   languageName: node
   linkType: hard
 
-"datatables.net-buttons-bs5@npm:^4.1.3":
-  version: 4.1.3
-  resolution: "datatables.net-buttons-bs5@npm:4.1.3"
+"datatables.net-buttons-bs5@npm:^4.1.4":
+  version: 4.1.4
+  resolution: "datatables.net-buttons-bs5@npm:4.1.4"
   dependencies:
     datatables.net-bs5: "npm:^3.1"
-    datatables.net-buttons: "npm:4.1.3"
-  checksum: 10c0/1c8b4c4dbd7342939eb1c58ba442116ccfeb6305fcbe0d314d63a29e739e26e909653dd7b316c0bf1ece8f35442308b440d75d8397d360f110b03e85242e9622
+    datatables.net-buttons: "npm:4.1.4"
+  checksum: 10c0/e32e6bbf043bc885916331c77d5ed592652ee86e1912c758e7b1ef739a75645ba5f89aed5bcd5a7cceab25438a267e9584d7fb7b2f396fc61222d001ad01f3cf
   languageName: node
   linkType: hard
 
-"datatables.net-buttons-dt@npm:^4.1.3":
-  version: 4.1.3
-  resolution: "datatables.net-buttons-dt@npm:4.1.3"
+"datatables.net-buttons-dt@npm:^4.1.4":
+  version: 4.1.4
+  resolution: "datatables.net-buttons-dt@npm:4.1.4"
   dependencies:
-    datatables.net-buttons: "npm:4.1.3"
-    datatables.net-dt: "npm:^3.1"
-  checksum: 10c0/4c3884bcef0b3b9f4730eb5e50dcef3852501de6caa2a5ae4b7ea38551677bf850682ff700a68ca1b11e68c37926725ea2b487b56aaf5a1e32209e3a6c8f576b
+    datatables.net-buttons: "npm:4.1.4"
+    datatables.net-dt: "npm:^3"
+  checksum: 10c0/66915aad86d247d071a6c32e3208a50065d1456238cf8c826766adbb8a74ce6d7c872eafa837a480e1463377148b1fe60dddb3ff64573e600e314f512b736693
   languageName: node
   linkType: hard
 
-"datatables.net-buttons@npm:4.1.3, datatables.net-buttons@npm:^4.1.3":
-  version: 4.1.3
-  resolution: "datatables.net-buttons@npm:4.1.3"
+"datatables.net-buttons@npm:4.1.4, datatables.net-buttons@npm:^4.1.4":
+  version: 4.1.4
+  resolution: "datatables.net-buttons@npm:4.1.4"
   dependencies:
     datatables.net: "npm:^3.1"
-  checksum: 10c0/be79444d089015f46b8e6031e6741dbcd26d5f411b84838c24a3d5c7a6e5c90e9653408ee1188c53b7454e7c7aee34c6907fbb91075bc6b797fb2b16fdf1ea24
+  checksum: 10c0/2464f6e5bee535331d22d4044d7d424f452c1f564f31ed54daa3a7b861824194547d3f9ade4feb9115e3c4309fe4d0c1297e4223a55e60c652ddba9906872b66
   languageName: node
   linkType: hard
 
-"datatables.net-dt@npm:^3.1":
-  version: 3.1.2
-  resolution: "datatables.net-dt@npm:3.1.2"
+"datatables.net-dt@npm:^3":
+  version: 3.1.6
+  resolution: "datatables.net-dt@npm:3.1.6"
   dependencies:
-    datatables.net: "npm:3.1.2"
-  checksum: 10c0/3bc552a95dad7275b59ef065c33c5abeadcdbe21c45b3adc08ea1314f245b35dcd77c1a1453fe46af177cba297f7ab64f3c552017b7f7833e36444e89b1b9700
+    datatables.net: "npm:3.1.6"
+  checksum: 10c0/3dde951a3cab08d1f7758327d926e17248616efe648dc008f274bcb43a7bdf69914161988af25aa8457d4a1a39aff01dcf01defe28b350b4b9208e64011c9600
   languageName: node
   linkType: hard
 
@@ -93,10 +93,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"datatables.net@npm:3.1.5, datatables.net@npm:^3.1.5":
-  version: 3.1.5
-  resolution: "datatables.net@npm:3.1.5"
-  checksum: 10c0/0e94fab9da78a05f755c5d2983cc63632a6ef91ff4fa4c4d2b35bda91f8a8cc68185d7595308fc4429a50ebbeed4b969a41d25a51f612f1c6fa952b7adddd98b
+"datatables.net@npm:3.1.6, datatables.net@npm:^3.1.6":
+  version: 3.1.6
+  resolution: "datatables.net@npm:3.1.6"
+  checksum: 10c0/7af16791886d3d4344f51d7202167acf7ebe8c75358f20762861eb6b871ddfdf8dc4557c242944697ff947ec527161b2db6b8f1fc870f2e914891005e507c383
   languageName: node
   linkType: hard
 
@@ -105,12 +105,12 @@ __metadata:
   resolution: "django-helpdesk@workspace:."
   dependencies:
     bootstrap: "npm:5.3.9"
-    chart.js: "npm:^4.6.1"
-    datatables.net: "npm:^3.1.5"
-    datatables.net-bs5: "npm:^3.1.5"
-    datatables.net-buttons: "npm:^4.1.3"
-    datatables.net-buttons-bs5: "npm:^4.1.3"
-    datatables.net-buttons-dt: "npm:^4.1.3"
+    chart.js: "npm:^4.6.2"
+    datatables.net: "npm:^3.1.6"
+    datatables.net-bs5: "npm:^3.1.6"
+    datatables.net-buttons: "npm:^4.1.4"
+    datatables.net-buttons-bs5: "npm:^4.1.4"
+    datatables.net-buttons-dt: "npm:^4.1.4"
     fontawesome-free: "npm:@fortawesome/fontawesome-free@7"
     jquery: "npm:4.1.0"
     jquery-ui: "npm:1.14.2"
