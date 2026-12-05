@@ -1544,7 +1544,7 @@ class KBCategory(models.Model):
     name = models.CharField(_("Name of the category"), max_length=100)
     title = models.CharField(_("Title on knowledgebase page"), max_length=100)
     slug = models.SlugField(_("Slug"))
-    description = models.TextField(_("Description"))
+    description = models.TextField(_("Description"), blank=True)
     queue = models.ForeignKey(
         Queue,
         blank=True,
