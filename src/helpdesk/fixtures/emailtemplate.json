@@ -1918,6 +1918,401 @@
             "html": "<p style=\"font-family: sans-serif; font-size: 1em;\">Hei,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">T\u00e4m\u00e4 on s\u00e4hk\u00f6postitiedote siit\u00e4 ett\u00e4 j\u00e4tt\u00e4m\u00e4\u00e4si palvelupyynt\u00f6\u00e4 <i>{{ ticket.title }}</i> on p\u00e4ivitetty.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Seuraava kommentti lis\u00e4ttiin palvelupyynt\u00f6\u00f6n <b>{{ ticket.ticket }}</b>:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Jos sinun on annettava meille lis\u00e4tietoja, vastaa t\u00e4h\u00e4n s\u00e4hk\u00f6postiin ja pid\u00e4 otsikko ennallaan. Voit my\u00f6s tarkastella ja p\u00e4ivitt\u00e4\u00e4 lippua verkossa k\u00e4ym\u00e4ll\u00e4 <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>",
             "locale": "fi"
         }
-    }
+    },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 161,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "en",
+         "subject": "(Reopened)",
+         "heading": "This ticket has been reopened.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nThis ticket has been reopened.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>This ticket has been reopened.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 162,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "en",
+         "subject": "(Reopened)",
+         "heading": "This ticket has been reopened.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nThis ticket has been reopened.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>This ticket has been reopened.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 163,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "en",
+         "subject": "(Reopened)",
+         "heading": "This ticket has been reopened.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nThis ticket has been reopened.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>This ticket has been reopened.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 164,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "cs",
+         "subject": "(Znovu otevřeno)",
+         "heading": "Tento ticket byl znovu otevřen.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTento ticket byl znovu otevřen.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>Tento ticket byl znovu otevřen.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 165,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "cs",
+         "subject": "(Znovu otevřeno)",
+         "heading": "Tento ticket byl znovu otevřen.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTento ticket byl znovu otevřen.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Tento ticket byl znovu otevřen.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 166,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "cs",
+         "subject": "(Znovu otevřeno)",
+         "heading": "Tento ticket byl znovu otevřen.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTento ticket byl znovu otevřen.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Tento ticket byl znovu otevřen.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 167,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "de",
+         "subject": "(Wieder geöffnet)",
+         "heading": "Dieses Ticket wurde wieder geöffnet.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nDieses Ticket wurde wieder geöffnet.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>Dieses Ticket wurde wieder geöffnet.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 168,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "de",
+         "subject": "(Wieder geöffnet)",
+         "heading": "Dieses Ticket wurde wieder geöffnet.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nDieses Ticket wurde wieder geöffnet.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Dieses Ticket wurde wieder geöffnet.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 169,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "de",
+         "subject": "(Wieder geöffnet)",
+         "heading": "Dieses Ticket wurde wieder geöffnet.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nDieses Ticket wurde wieder geöffnet.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Dieses Ticket wurde wieder geöffnet.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 170,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "es",
+         "subject": "(Reabierto)",
+         "heading": "Este ticket se ha reabierto.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nEste ticket se ha reabierto.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>Este ticket se ha reabierto.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 171,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "es",
+         "subject": "(Reabierto)",
+         "heading": "Este ticket se ha reabierto.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nEste ticket se ha reabierto.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Este ticket se ha reabierto.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 172,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "es",
+         "subject": "(Reabierto)",
+         "heading": "Este ticket se ha reabierto.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nEste ticket se ha reabierto.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Este ticket se ha reabierto.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 173,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "fi",
+         "subject": "(Avattu uudelleen)",
+         "heading": "Tämä palvelupyyntö on avattu uudelleen.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTämä palvelupyyntö on avattu uudelleen.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>Tämä palvelupyyntö on avattu uudelleen.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 174,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "fi",
+         "subject": "(Avattu uudelleen)",
+         "heading": "Tämä palvelupyyntö on avattu uudelleen.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTämä palvelupyyntö on avattu uudelleen.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Tämä palvelupyyntö on avattu uudelleen.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 175,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "fi",
+         "subject": "(Avattu uudelleen)",
+         "heading": "Tämä palvelupyyntö on avattu uudelleen.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTämä palvelupyyntö on avattu uudelleen.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Tämä palvelupyyntö on avattu uudelleen.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 176,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "fr",
+         "subject": "(Rouvert)",
+         "heading": "Ce ticket a été rouvert.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nCe ticket a été rouvert.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>Ce ticket a été rouvert.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 177,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "fr",
+         "subject": "(Rouvert)",
+         "heading": "Ce ticket a été rouvert.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nCe ticket a été rouvert.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Ce ticket a été rouvert.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 178,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "fr",
+         "subject": "(Rouvert)",
+         "heading": "Ce ticket a été rouvert.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nCe ticket a été rouvert.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Ce ticket a été rouvert.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 179,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "it",
+         "subject": "(Riaperto)",
+         "heading": "Questo ticket è stato riaperto.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nQuesto ticket è stato riaperto.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>Questo ticket è stato riaperto.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 180,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "it",
+         "subject": "(Riaperto)",
+         "heading": "Questo ticket è stato riaperto.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nQuesto ticket è stato riaperto.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Questo ticket è stato riaperto.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 181,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "it",
+         "subject": "(Riaperto)",
+         "heading": "Questo ticket è stato riaperto.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nQuesto ticket è stato riaperto.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Questo ticket è stato riaperto.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 182,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "pl",
+         "subject": "(Ponownie otwarte)",
+         "heading": "To zgłoszenie zostało ponownie otwarte.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTo zgłoszenie zostało ponownie otwarte.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>To zgłoszenie zostało ponownie otwarte.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 183,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "pl",
+         "subject": "(Ponownie otwarte)",
+         "heading": "To zgłoszenie zostało ponownie otwarte.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTo zgłoszenie zostało ponownie otwarte.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>To zgłoszenie zostało ponownie otwarte.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 184,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "pl",
+         "subject": "(Ponownie otwarte)",
+         "heading": "To zgłoszenie zostało ponownie otwarte.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nTo zgłoszenie zostało ponownie otwarte.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>To zgłoszenie zostało ponownie otwarte.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 185,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "ru",
+         "subject": "(Открыта повторно)",
+         "heading": "Эта заявка была открыта повторно.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nЭта заявка была открыта повторно.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>Эта заявка была открыта повторно.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 186,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "ru",
+         "subject": "(Открыта повторно)",
+         "heading": "Эта заявка была открыта повторно.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nЭта заявка была открыта повторно.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Эта заявка была открыта повторно.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 187,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "ru",
+         "subject": "(Открыта повторно)",
+         "heading": "Эта заявка была открыта повторно.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nЭта заявка была открыта повторно.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>Эта заявка была открыта повторно.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 188,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": "zh",
+         "subject": "(已重新打开)",
+         "heading": "此工单已重新打开。",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\n此工单已重新打开。\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>此工单已重新打开。</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 189,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": "zh",
+         "subject": "(已重新打开)",
+         "heading": "此工单已重新打开。",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\n此工单已重新打开。\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>此工单已重新打开。</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 190,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": "zh",
+         "subject": "(已重新打开)",
+         "heading": "此工单已重新打开。",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\n此工单已重新打开。\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>此工单已重新打开。</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 191,
+      "fields": {
+         "template_name": "reopened_submitter",
+         "locale": null,
+         "subject": "(Reopened)",
+         "heading": "This ticket has been reopened.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nThis ticket has been reopened.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.ticket_url|safe }}",
+         "html": "<p>This ticket has been reopened.</p>\n<p><a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 192,
+      "fields": {
+         "template_name": "reopened_owner",
+         "locale": null,
+         "subject": "(Reopened)",
+         "heading": "This ticket has been reopened.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nThis ticket has been reopened.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>This ticket has been reopened.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   },
+   {
+      "model": "helpdesk.emailtemplate",
+      "pk": 193,
+      "fields": {
+         "template_name": "reopened_cc",
+         "locale": null,
+         "subject": "(Reopened)",
+         "heading": "This ticket has been reopened.",
+         "plain_text": "{{ ticket.ticket }}: {{ ticket.title }}\r\n\r\nThis ticket has been reopened.\r\n\r\n{% if comment %}{{ comment }}\r\n\r\n{% endif %}{{ ticket.staff_url|safe }}",
+         "html": "<p>This ticket has been reopened.</p>\n<p><a href=\"{{ ticket.staff_url|safe }}\">{{ ticket.ticket }}: {{ ticket.title }}</a></p>\n{% if comment %}<blockquote>{{ comment }}</blockquote>{% endif %}"
+      }
+   }
 ]
-

@@ -43,7 +43,7 @@ from helpdesk.exceptions import DeleteIgnoredTicketException, IgnoreTicketExcept
 from helpdesk.lib import process_attachments, safe_template_context
 from helpdesk.models import FollowUp, IgnoreEmail, Queue, Ticket
 from helpdesk.signals import new_ticket_done, update_ticket_done
-from helpdesk.update_ticket import create_ticket_backlinks
+from helpdesk.update_ticket import create_ticket_backlinks, get_email_template_prefix
 
 # import User model, which may be a custom model
 User = get_user_model()
@@ -591,6 +591,7 @@ def create_ticket_cc(ticket, cc_list, logger):
 
 def create_object_from_email_message(message, ticket_id, payload, files, logger):
     ticket, previous_followup, new = None, None, False
+    reopened = False
     now = timezone.now()
 
     queue = payload["queue"]
@@ -655,6 +656,7 @@ def create_object_from_email_message(message, ticket_id, payload, files, logger)
     # Old issue being re-opened, unless the reply is an out-of-office or
     # similar automatic response, which must not change the ticket status
     elif ticket.status in helpdesk_settings.EMAIL_REOPEN_STATUSES and not autoreply:
+        reopened = ticket.status != Ticket.REOPENED_STATUS
         ticket.status = Ticket.REOPENED_STATUS
         ticket.save()
 
@@ -669,7 +671,7 @@ def create_object_from_email_message(message, ticket_id, payload, files, logger)
         message_id=message_id,
     )
 
-    if ticket.status == Ticket.REOPENED_STATUS:
+    if reopened:
         f.new_status = Ticket.REOPENED_STATUS
         f.title = _("Ticket Re-Opened by E-Mail Received from {sender_email}").format(
             sender_email=sender_email
@@ -747,10 +749,11 @@ def send_info_email(
         )
     else:
         context.update(comment=f.comment)
+        template_prefix = get_email_template_prefix(False, f)
         ticket.send(
             {
-                "submitter": ("updated_submitter", context),
-                "assigned_to": ("updated_owner", context),
+                "submitter": (template_prefix + "submitter", context),
+                "assigned_to": (template_prefix + "owner", context),
             },
             sent_to=sent_to,
             fail_silently=True,
@@ -758,7 +761,7 @@ def send_info_email(
         )
         if queue.enable_notifications_on_email_events:
             ticket.send(
-                {"ticket_cc": ("updated_cc", context)},
+                {"ticket_cc": (template_prefix + "cc", context)},
                 sent_to=sent_to,
                 fail_silently=True,
                 extra_headers=extra_headers,
