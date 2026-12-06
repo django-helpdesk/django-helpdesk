@@ -4,7 +4,7 @@ Upgrading
 Your ``django-helpdesk`` installation can be upgraded to the latest version using the release notes below.
 
 Reopened tickets have dedicated notification templates
------------------------------------------------------
+------------------------------------------------------
 
 Public updates that reopen a ticket now notify the submitter even without a
 comment. Ticket updates and inbound e-mail replies that reopen a ticket use
