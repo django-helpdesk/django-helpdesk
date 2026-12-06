@@ -212,6 +212,8 @@ def process_email_notifications_for_ticket_update(
         )
     ):
         submitter_prefix = "updated_" if reassigned else template_prefix
+        if follow_up.new_status == Ticket.REOPENED_STATUS:
+            submitter_prefix = "reopened_"
         messages_sent_to.update(
             ticket.send(
                 {

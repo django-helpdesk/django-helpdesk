@@ -95,6 +95,34 @@ class ReopenedNotificationTests(TestCase):
             self.assertIn("(Reopened)", message.subject)
             self.assertIn("reopened", message.body)
 
+    def test_reopen_and_reassign_uses_reopened_subject_for_submitter(self):
+        new_owner = get_user_model().objects.create_user(
+            username="new-owner", email="new-owner@example.com", is_staff=True
+        )
+
+        self.reopen(public=True, owner=new_owner.pk)
+
+        subjects = {message.to[0]: message.subject for message in mail.outbox}
+        self.assertIn("(Reopened)", subjects[self.ticket.submitter_email])
+        self.assertIn("(Assigned To You)", subjects[new_owner.email])
+
+    def test_reassign_without_reopening_keeps_updated_subject_for_submitter(self):
+        new_owner = get_user_model().objects.create_user(
+            username="new-owner", email="new-owner@example.com", is_staff=True
+        )
+
+        update_ticket(
+            self.staff,
+            self.ticket,
+            owner=new_owner.pk,
+            public=True,
+            comment="Another agent will handle this ticket.",
+        )
+
+        subjects = {message.to[0]: message.subject for message in mail.outbox}
+        self.assertIn("(Updated)", subjects[self.ticket.submitter_email])
+        self.assertIn("(Assigned To You)", subjects[new_owner.email])
+
     def test_private_reopen_does_not_notify_customer_or_external_cc(self):
         followup = self.reopen(public=False)
 
