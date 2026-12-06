@@ -8,12 +8,10 @@
          "subject" : "(Assigned)",
          "locale" : "en",
          "plain_text" : "Hello,\r\n\r\nThis is a courtesy e-mail to let you know that ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") for {{ ticket.submitter_email }} has been {% if ticket.assigned_to %}assigned to {{ ticket.assigned_to }}{% else %}unassigned{% endif %}.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nQueue: {{ queue.title }}\r\nTitle: {{ ticket.title }}\r\nOpened: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSubmitter: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriority: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nAssigned to: {{ ticket.get_assigned_to }}\r\nView Online: {{ ticket.staff_url }}\r\n\r\nThe original ticket description was:\r\n\r\n{{ ticket.description }}\r\n\r\n"
-      },
-      "pk" : 1
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 2,
       "fields" : {
          "template_name" : "assigned_owner",
          "heading" : "Ticket Assigned To You",
@@ -32,7 +30,6 @@
          "locale" : "en",
          "plain_text" : "Hello,\r\n\r\nTicket {{ ticket.ticket }} (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, assigned to {{ ticket.assigned_to }}{% endif %} has been closed.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nQueue: {{ queue.title }}\r\nTitle: {{ ticket.title }}\r\nOpened: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSubmitter: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriority: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nAssigned to: {{ ticket.get_assigned_to }}\r\nView Online: {{ ticket.staff_url }} (login required)\r\n\r\nThe original description was:\r\n\r\n{{ ticket.description }}\r\n\r\nThe resolution provided was:\r\n\r\n{{ resolution }}\r\n\r\n"
       },
-      "pk" : 3,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -44,12 +41,10 @@
          "subject" : "(Closed)",
          "locale" : "en",
          "plain_text" : "Hello,\r\n\r\nThe following ticket, which is currently assigned to you, has been closed.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nQueue: {{ queue.title }}\r\nTitle: {{ ticket.title }}\r\nOpened: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSubmitter: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriority: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nAssigned to: {{ ticket.get_assigned_to }}\r\nView Online: {{ ticket.staff_url }} (login required)\r\n\r\nIf you wish to view this ticket online, you can visit {{ ticket.staff_url }}.\r\n\r\n"
-      },
-      "pk" : 4
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 5,
       "fields" : {
          "plain_text" : "Hello,\r\n\r\nYou recently logged a ticket with a subject of \"{{ ticket.title }}\" with us. This e-mail is to confirm that this ticket has been closed.\r\n\r\nIf you believe that further work is required on this ticket, please let us know by replying to this e-mail and keeping the subject intact.\r\n\r\nIf you wish to view this ticket online, you can visit {{ ticket.ticket_url|safe }}.\r\n\r\nThe resolution provided was:\r\n\r\n{{ ticket.resolution }}\r\n\r\n",
          "locale" : "en",
@@ -68,12 +63,10 @@
          "locale" : "en",
          "plain_text" : "Hello,\r\n\r\nThis is a courtesy e-mail to let you know that ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") has been escalated automatically.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nQueue: {{ queue.title }}\r\nTitle: {{ ticket.title }}\r\nOpened: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSubmitter: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriority: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nAssigned to: {{ ticket.get_assigned_to }}\r\nView Online: {{ ticket.staff_url }} (login required)\r\n\r\nThe original ticket description was:\r\n\r\n{{ ticket.description }}\r\n\r\n"
       },
-      "pk" : 6,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 7,
       "fields" : {
          "subject" : "(Escalated)",
          "heading" : "Your Ticket Has Been Escalated",
@@ -92,12 +85,10 @@
          "plain_text" : "Hello,\r\n\r\nA ticket currently assigned to you has been automatically escalated as it has been open for longer than expected.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nQueue: {{ queue.title }}\r\nTitle: {{ ticket.title }}\r\nOpened: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSubmitter: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriority: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nAssigned to: {{ ticket.get_assigned_to }}\r\nView Online: {{ ticket.staff_url }} (login required)\r\n\r\nThe original ticket description was:\r\n\r\n{{ ticket.description }}\r\n\r\nPlease review this ticket and attempt to provide a resolution as soon as possible.\r\n\r\n",
          "locale" : "en"
       },
-      "pk" : 8,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 9,
       "fields" : {
          "heading" : "New Ticket Opened",
          "template_name" : "newticket_cc",
@@ -116,8 +107,7 @@
          "subject" : "(Opened)",
          "locale" : "en",
          "plain_text" : "Hello,\r\n\r\nThis is a courtesy e-mail to let you know that we have received your helpdesk query with a subject of \"{{ ticket.title }}\". \r\n\r\nYou do not have to do anything further at this stage. Your ticket has been assigned a number of {{ ticket.ticket }} and will be responded to shortly.\r\n\r\nIf you wish to send us further details, or if you have any queries about this ticket, please include the ticket id of '{{ ticket.ticket }}' in the subject. The easiest way to do this is just press \"reply\" to this message.\r\n\r\nIf you wish to view this ticket online to provide further information, attach files or view recent updates, you can visit {{ ticket.ticket_url|safe }}.\r\n\r\nWe will investigate your query and attempt to resolve it as soon as possible. You will receive further updates and a resolution via this e-mail address.\r\n"
-      },
-      "pk" : 10
+      }
    },
    {
       "fields" : {
@@ -128,7 +118,6 @@
          "plain_text" : "Hello,\r\n\r\nThe following ticket has been resolved:\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nQueue: {{ queue.title }}\r\nTitle: {{ ticket.title }}\r\nOpened: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSubmitter: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriority: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nAssigned to: {{ ticket.get_assigned_to }}\r\nView Online: {{ ticket.staff_url }} (login required)\r\n\r\nThe original ticket description was:\r\n\r\n{{ ticket.description }}\r\n\r\nThe resolution provided was:\r\n\r\n{{ ticket.resolution }}\r\n\r\nThis resolution has been e-mailed to the submitter, who will verify it before you can close this ticket.\r\n\r\n",
          "locale" : "en"
       },
-      "pk" : 11,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -140,11 +129,9 @@
          "subject" : "(Resolved)",
          "locale" : "en",
          "plain_text" : "Hello,\r\n\r\nA ticket currently assigned to you has been resolved.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nQueue: {{ queue.title }}\r\nTitle: {{ ticket.title }}\r\nOpened: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSubmitter: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriority: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nAssigned to: {{ ticket.get_assigned_to }}\r\nView Online: {{ ticket.staff_url }} (login required)\r\n\r\nThe original ticket description was:\r\n\r\n{{ ticket.description }}\r\n\r\nThe resolution provided was:\r\n\r\n{{ ticket.resolution }}\r\n\r\nThis resolution has been e-mailed to the submitter, who will verify it before you can close this ticket.\r\n\r\n"
-      },
-      "pk" : 12
+      }
    },
    {
-      "pk" : 13,
       "fields" : {
          "locale" : "en",
          "plain_text" : "Hello,\r\n\r\nYou recently logged a ticket with a subject of \"{{ ticket.title }}\" with us. This e-mail is to advise you of a resolution to that ticket.\r\n\r\nThe following resolution was added to ticket {{ ticket.ticket }}:\r\n\r\n{{ resolution }}\r\n\r\nCan you please confirm that this resolution addresses your needs so we may close this ticket? If you have any further queries, or if you do not believe this resolution is adequate, please reply to this e-mail and keep the subject intact.\r\n\r\nIf you wish to view this ticket online, you can visit {{ ticket.ticket_url|safe }}\r\n\r\n",
@@ -164,7 +151,6 @@
          "subject" : "(Updated)",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hello,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">This is a courtesy e-mail to let you know that ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") for {{ ticket.submitter_email }} has been updated.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Queue</b>: {{ queue.title }}<br>\r\n<b>Title</b>: {{ ticket.title }}<br>\r\n<b>Opened</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Submitter</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Priority</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Status</b>: {{ ticket.get_status }}<br>\r\n<b>Assigned to</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>View Online</a></b> to update this ticket (login required)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Just for reference, the original ticket description was:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">The following comment was added:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: Tahoma, Arial, sans-serif; font-size: 11pt;\">This information has {% if private %}not {% endif %} been e-mailed to the submitter.</p>"
       },
-      "pk" : 14,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -176,12 +162,10 @@
          "subject" : "(Updated)",
          "template_name" : "updated_owner"
       },
-      "pk" : 15,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 16,
       "fields" : {
          "subject" : "(Updated)",
          "heading" : "Your Ticket Has Been Updated",
@@ -192,7 +176,6 @@
       }
    },
    {
-      "pk" : 17,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Здравствуйте,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Уведомляем Вас о том, что заявка <a href=\"{{ ticket.staff_url }}\"><b>{{ ticket.ticket }}</b></a> (<em>{{ ticket.title }}</em>) от {{ ticket.submitter_email }} была {% if ticket.assigned_to %}принята {{ ticket.assigned_to }}{% else %}отклонена{% endif %}.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>ID заявки</b>: {{ ticket.ticket }}<br>\r\n<b>Очередь</b>: {{ queue.title }}<br>\r\n<b>Заголовок</b>: {{ ticket.title }}<br>\r\n<b>Создана</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Автор заявки</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Приоритет</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Статус</b>: {{ ticket.get_status }}<br>\r\n<b>Присвоена</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href=\"{{ ticket.staff_url }}\">Перейти к заявке</a></b> оставить комментарий (требуется авторизация)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Изначальное описание :</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>",
          "heading" : "Заявка",
@@ -212,7 +195,6 @@
          "heading" : "Вам присвоенна заявка",
          "subject" : " "
       },
-      "pk" : 18,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -224,8 +206,7 @@
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Здравствуйте,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Заявка <i>{{ ticket.title }}</i> (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, присвоенная {{ ticket.get_assigned_to }}{% endif %} была закрыта.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>ID заявки</b>: {{ ticket.ticket }}<br>\r\n<b>Очередь</b>: {{ queue.title }}<br>\r\n<b>Заголовок</b>: {{ ticket.title }}<br>\r\n<b>Создана</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Автор заявки</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Приоритет</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Статус</b>: {{ ticket.get_status }}<br>\r\n<b>Присвоена</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href=\"{{ ticket.staff_url }}\">Перейти к заявке</a></b> to оставить комментарий (требуется авторизация)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Изначальное описание:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;>{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=font-family: sans-serif; font-size: 1em;\">Было принято следующее решение:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Перейти к заявке <a href=\"{{ ticket.staff_url }}\">{{ ticket.staff_url }}</a>.</p>",
          "plain_text" : "Здравствуйте,\r\n\r\nЗаявка {{ ticket.ticket }} (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, присвоенная {{ ticket.assigned_to }}{% endif %} была закрыта.\r\n\r\nID заявки: {{ ticket.ticket }}\r\nОчередь: {{ queue.title }}\r\nЗаголовок: {{ ticket.title }}\r\nСоздана: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nАвтор заявки: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nПриоритет: {{ ticket.get_priority_display }}\r\nСтатус: {{ ticket.get_status }}\r\nПрисвоена: {{ ticket.get_assigned_to }}\r\nПерейти к заявке: {{ ticket.staff_url }} (требуется авторизация)\r\n\r\nИзначальное описание:\r\n\r\n{{ ticket.description }}\r\n\r\nБыло предложено следующее решение:\r\n\r\n{{ resolution }}",
          "locale" : "ru"
-      },
-      "pk" : 19
+      }
    },
    {
       "fields" : {
@@ -236,7 +217,6 @@
          "template_name" : "closed_owner",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Здравствуйте,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Следующая заявка, которая на данный момент присвоена Вам, была закрыта.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>ID заявки</b>: {{ ticket.ticket }}<br>\r\n<b>Очередь</b>: {{ queue.title }}<br>\r\n<b>Заголовок</b>: {{ ticket.title }}<br>\r\n<b>Создана</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Автор заявки</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Приоритет</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Статус</b>: {{ ticket.get_status }}<br>\r\n<b>Присвоена</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href=\"{{ ticket.staff_url }}\">Перейти к заявке</a></b> Оставить комментарий (требуется авторизация)</p>\r\n\r\n<p style=\"font-family: sans-serif\"; font-size: 1em;>Изначальное описание:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Было предложено следующее решение:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>"
       },
-      "pk" : 20,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -248,12 +228,10 @@
          "subject" : " ",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Здравствуйте,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Вами была оставлена заявка<i>{{ ticket.title }}</i>  Уведомляем Вас о том, что ваша заявка была закрыта.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Было предложено следующее решение:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Для просмотра заявки перейдите по ссылке <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>. Если вы считаете, что для решения проблемы требуется дальнейшая работа, пожалуйста, сообщите нам об этом, ответив на это письмо.</p>"
       },
-      "pk" : 21,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 22,
       "fields" : {
          "locale" : "ru",
          "plain_text" : "Здравствуйте,\r\n\r\nУведомляем Вас о том, что приоритет заявки {{ ticket.ticket }} (\"{{ ticket.title }}\") был автоматически повышен.\r\n\r\nID заявки: {{ ticket.ticket }}\r\nОчередь: {{ queue.title }}\r\nЗаголовок: {{ ticket.title }}\r\nСоздана: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nАвтор заявки: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nПриоритет: {{ ticket.get_priority_display }}\r\nСтатус: {{ ticket.get_status }}\r\nПрисвоена: {{ ticket.get_assigned_to }}\r\nПерейти к заявке: {{ ticket.staff_url }} (login required)\r\n\r\nИзначальное описание:\r\n\r\n{{ ticket.description }}",
@@ -264,7 +242,6 @@
       }
    },
    {
-      "pk" : 23,
       "fields" : {
          "locale" : "ru",
          "plain_text" : "Здравствуйте,\r\n\r\nПриоритет заявки, которая на данный момент присвоена Вам, был автоматически повышен, так как она оставалась открытой дольше, чем ожидалось.\r\n\r\nID заявки: {{ ticket.ticket }}\r\nОчередь: {{ queue.title }}\r\nЗаголовок: {{ ticket.title }}\r\nСоздана: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nАвтор заявки: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nПриоритет: {{ ticket.get_priority_display }}\r\nСтатус: {{ ticket.get_status }}\r\nАдресованна: {{ ticket.get_assigned_to }}\r\nПерейти к заявке: {{ ticket.staff_url }} (необходима авторизация)\r\n\r\nИзначальное описание:\r\n\r\n{{ ticket.description }}\r\n\r\nПожалуйста, рассмотрите заявку и и попытайтесь найти решение проблемы как можно быстрее.",
@@ -284,7 +261,6 @@
          "plain_text" : "Здравствуте,\r\n\r\nВами была оставлена заявка  \"{{ ticket.title }}\"  Советуем Вам воспользоваться автоматизированным повышением приоритета этой заявки, так как она оставалась открытой дольше, чем ожидалось.\r\n\r\nВскоре мы пересмотрим вашу заявку и попытаемся найти решение проблемы как можно быстрее.\r\n\r\nПерейти к заявке {{ ticket.ticket_url|safe }}.",
          "locale" : "ru"
       },
-      "pk" : 24,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -296,12 +272,10 @@
          "heading" : "Подана новая заявка",
          "template_name" : "newticket_cc",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Здравствуйте,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Уведомляем Вас о том, что была подана новая заявка</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>ID заявки</b>: {{ ticket.ticket }}<br>\r\n<b>Очередь</b>: {{ queue.title }}<br>\r\n<b>Заголовок</b>: {{ ticket.title }}<br>\r\n<b>Создана</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Автор заявки</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Приоритет</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Статус</b>: {{ ticket.get_status }}<br>\r\n<b><a href=\"{{ ticket.staff_url }}\">Перейти к заявке</a></b> оставить комментарий (требуется авторизация)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Описание:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>"
-      },
-      "pk" : 25
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 26,
       "fields" : {
          "subject" : " ",
          "heading" : "Ваша заявка была успешно создана",
@@ -320,12 +294,10 @@
          "plain_text" : "Здравствуйте,\r\n\r\nБыло найдено решение проблемы, указанной в следующей заявке:\r\n\r\nID заявки: {{ ticket.ticket }}\r\nОчередь: {{ queue.title }}\r\nЗаголовок: {{ ticket.title }}\r\nСоздана: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nАвтор заявки: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nПриоритет: {{ ticket.get_priority_display }}\r\nСтатус: {{ ticket.get_status }}\r\nПрисвоена: {{ ticket.get_assigned_to }}\r\nПерейти к заявке: {{ ticket.staff_url }} (требуется авторизация)\r\n\r\nИзначальное описание:\r\n\r\n{{ ticket.description }}\r\n\r\nБыло предложено следующее решение:\r\n\r\n{{ ticket.resolution }}\r\n\r\nЭто решение было отправлено автору заявки, который должен будет подтвердить его, прежде чем Вы сможете закрыть эту заявку.",
          "locale" : "ru"
       },
-      "pk" : 27,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 28,
       "fields" : {
          "plain_text" : "Здравствуйте,\r\n\r\nБыло найдено решение проблемы, указанной в присвоенной Вам заявке.\r\n\r\nID заявки: {{ ticket.ticket }}\r\nОчередь: {{ queue.title }}\r\nЗаголовок: {{ ticket.title }}\r\nСоздана: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nАвтор заявки: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nПриоритет: {{ ticket.get_priority_display }}\r\nСтатус: {{ ticket.get_status }}\r\nПрисвоена: {{ ticket.get_assigned_to }}\r\nПерейти к заявке: {{ ticket.staff_url }} (требуется авторизация)\r\n\r\nИзначальное описание:\r\n\r\n{{ ticket.description }}\r\n\r\nБыло предложено следующее решение:\r\n\r\n{{ ticket.resolution }}\r\n\r\nЭто решение было отправлено автору заявки, который должен будет подтвердить его, прежде чем Вы сможете закрыть эту заявку.",
          "locale" : "ru",
@@ -344,8 +316,7 @@
          "html" : "<p style=\"font-family: sans-serif\"; font-size: 1em;>Здравствуйте,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Вами была оставлена заявка <i>{{ ticket.title }}</i>  В этом письме содержится решение указанной Вами проблемы.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Следующий комментарий был добавлен к заявке <b>{{ ticket.ticket }}</b>:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Не могли бы Вы сообщить, подходит ли Вам это решение, чтобы мы могли закрыть эту заявку? Если у Вас возникли какие-либо вопросы или сомнения в отношении адекватности этого решения, пожалуйста, ответьте на это письмо.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Для просмотра заявки перейдите по ссылке<a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>",
          "plain_text" : "Здравствуйте,\r\n\r\nВами была оставлена заявка \"{{ ticket.title }}\" В этом письме содержится решение указанной Вами проблемы. \r\n\r\nСледующее решение было предложено к заявке {{ ticket.ticket }}:\r\n\r\n{{ resolution }}\r\n\r\nНе могли бы Вы сообщить, подходит ли Вам это решение, чтобы мы могли закрыть эту заявку? Если у Вас возникли какие-либо вопросы или сомнения в отношении адекватности этого решения, пожалуйста, ответьте на это письмо.\r\n\r\nДля просмотра заявки перейдите по ссылке {{ ticket.ticket_url|safe }}.",
          "locale" : "ru"
-      },
-      "pk" : 29
+      }
    },
    {
       "fields" : {
@@ -356,7 +327,6 @@
          "plain_text" : "Здравствуйте,\r\n\r\nУведомляем Вас о том, чтоо заявка {{ ticket.ticket }} (\"{{ ticket.title }}\") от {{ ticket.submitter_email }} была обновлена.\r\n\r\nID заявки: {{ ticket.ticket }}\r\nОчередь: {{ queue.title }}\r\nЗаголовок: {{ ticket.title }}\r\nСоздана: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nАвтор заявки: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nПриоритет: {{ ticket.get_priority_display }}\r\nСтатус: {{ ticket.get_status }}\r\nПрисвоена: {{ ticket.get_assigned_to }}\r\nПросмотреть онлайн: {{ ticket.staff_url }} (login required)\r\n\r\nИзначальное описание:\r\n\r\n{{ ticket.description }}\r\n\r\nБыл добавлен следующий комментарий:\r\n\r\n{{ comment }}\r\n\r\nЭта информация {% if private %}не {% endif %} была отправлена адресатуbeen e-mailed to the submitter.\r\n\r\nЕсли Вы хотите просмотреть заявку онлайн, перейдите по следующей ссылке{{ ticket.staff_url }}.",
          "locale" : "ru"
       },
-      "pk" : 30,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -368,7 +338,6 @@
          "locale" : "ru",
          "plain_text" : "Здравствуйте,\r\n\r\nУведомляем Вас о том, что к заявке {{ ticket.ticket }} (\"{{ ticket.title }}\") от {{ ticket.submitter_email }}, которая была присвоенна Вам, был добавлен новый комментарий.\r\n\r\nID заявки: {{ ticket.ticket }}\r\nОчередь: {{ queue.title }}\r\nЗаголовок: {{ ticket.title }}\r\nСоздана: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nАвтор заявки: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nПриоритет: {{ ticket.get_priority_display }}\r\nСтатус: {{ ticket.get_status }}\r\nПрсвоена: {{ ticket.get_assigned_to }}\r\nПерейти к заявке: {{ ticket.staff_url }} (требуется авторизация)\r\n\r\nИзначальное описание:\r\n\r\n{{ ticket.description }}\r\n\r\nБыл добавлен следующий комментарий:\r\n\r\n{{ comment }}\r\n\r\nЭта информация {% if private %}не {% endif %} была отправленна на электронный ящик автора заявки.\r\n\r\nДля просмотра заявки онлайн перейдите по следующей ссылке {{ ticket.staff_url }}."
       },
-      "pk" : 31,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -380,7 +349,6 @@
          "template_name" : "updated_submitter",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Здравствуйте,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Вами была оставлена заявка <i>{{ ticket.title }}</i> Советуем Вам прокомментировать эту заявку.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Следующий комментарий был добавлен к заявке<b>{{ ticket.ticket }}</b>:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Если Вы хотите сообщить нам дополнительную информацию, пожалуйста ответьте на это письмо. Или же Вы можете сделать это, оставив комментарий к своей заявке. Перейти к заявке<a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>"
       },
-      "pk" : 32,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -392,11 +360,9 @@
          "plain_text" : "Hallo,\r\n\r\ngerne teilen wir Ihnen mit, dass Ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") für {{ ticket.submitter_email }} {% if ticket.assigned_to %}zugewiesen wurde an {{ ticket.assigned_to }}{% else %}nicht mehr zugeordnet ist{% endif %}.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nTicketsammlung: {{ queue.title }}\r\nTitel: {{ ticket.title }}\r\nEröffnet: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nErsteller: {{ ticket.submitter_email|default:\"Unbekannt\" }}\r\nPriorität: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nZugewiesen an: {{ ticket.get_assigned_to }}\r\nOnline ansehen: {{ ticket.staff_url }}\r\n\r\nDie ursprüngliche Ticketbeschreibung war:\r\n\r\n{{ ticket.description }}\r\n\r\n",
          "locale" : "de"
       },
-      "pk" : 33,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 34,
       "fields" : {
          "locale" : "de",
          "plain_text" : "Hello,\r\n\r\ngerne teilen wir Ihnen mit, dass Ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") für {{ ticket.submitter_email }} Ihnen zugewiesen wurde.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nTicketsammlung: {{ queue.title }}\r\nTitel: {{ ticket.title }}\r\nEröffnet: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nErsteller: {{ ticket.submitter_email|default:\"Unbekannt\" }}\r\nPriorität: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nZugewiesen an: SIE\r\nOnline ansehen: {{ ticket.staff_url }}\r\n\r\nDie ursprüngliche Ticketbeschreibung war:\r\n\r\n{{ ticket.description }}\r\n\r\n",
@@ -416,8 +382,7 @@
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hallo,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Ticket <i>{{ ticket.ticket }}</i> ('{{ ticket.title }}'){% if ticket.assigned_to %}, zugewiesen an {{ ticket.get_assigned_to }}{% endif %} wurde geschlossen.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Ticketsammlung</b>: {{ queue.title }}<br>\r\n<b>Titel</b>: {{ ticket.title }}<br>\r\n<b>Eröffnet</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Ersteller</b>: {{ ticket.submitter_email|default:\"Unbekannt\" }}<br>\r\n<b>Priorität</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Status</b>: {{ ticket.get_status }}<br>\r\n<b>Zugewiesen an</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Online ansehen</a></b> um dieses Ticket zu aktualisieren (Login erforderlich)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Die ursprüngliche Ticketbeschreibung war:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Die Lösung war:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Sie können dieses Ticket unter folgendem Link online ansehen: <a href='{{ ticket.staff_url }}'>{{ ticket.staff_url }}</a>.</p>",
          "locale" : "de",
          "plain_text" : "Hallo,\r\n\r\nTicket {{ ticket.ticket }} (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, zugewiesen an {{ ticket.assigned_to }}{% endif %} wurde geschlossen.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nTicketsammlung: {{ queue.title }}\r\nTitel: {{ ticket.title }}\r\nEröffnet: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nErsteller: {{ ticket.submitter_email|default:\"Unbekannt\" }}\r\nPriorität: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nZugewiesen an: {{ ticket.get_assigned_to }}\r\nOnline ansehen: {{ ticket.staff_url }} (Login erforderlich)\r\n\r\nDie ursprüngliche Ticketbeschreibung war:\r\n\r\n{{ ticket.description }}\r\n\r\nDie Lösung war:\r\n\r\n{{ resolution }}\r\n\r\n"
-      },
-      "pk" : 35
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
@@ -428,12 +393,10 @@
          "heading" : "Ticket geschlossen",
          "subject" : "(Geschlossen)",
          "template_name" : "closed_owner"
-      },
-      "pk" : 36
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 37,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hallo,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Sie haben kürzlich das Ticket <i>{{ ticket.title }}</i> bei uns eröffnet. Hiermit möchten wir Ihnen mitteilen das dieses Ticket nun geschlossen wurde.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Die Lösung war:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Unter folgendem Link können Sie das Ticket online ansehen: <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>. Wenn Sie der Meinung sind, dass weitere Arbeit an diesem Ticket nötig ist, dann möchten wir Sie bitten, auf diese E-Mail zu antworten und den Betreff unverändert zu lassen.</p>",
          "heading" : "Ticket geschlossen",
@@ -452,11 +415,9 @@
          "plain_text" : "Hallo,\r\n\r\nGerne teilen wir Ihnen mit, dass das Ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") automatisch eskaliert wurde.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nTicketsammlung: {{ queue.title }}\r\nTitel: {{ ticket.title }}\r\nEröffnet: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nErsteller: {{ ticket.submitter_email|default:\"Unbekannt\" }}\r\nPriorität: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nZugewiesen an: {{ ticket.get_assigned_to }}\r\nOnline ansehen: {{ ticket.staff_url }} (Login erforderlich)\r\n\r\nDie ursprüngliche Ticketbeschreibung war:\r\n\r\n{{ ticket.description }}\r\n\r\n",
          "locale" : "de"
       },
-      "pk" : 38,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 39,
       "fields" : {
          "locale" : "de",
          "plain_text" : "Hallo,\r\n\r\nEin an Sie zugewiesenes Ticket wurde automatisch eskaliert da es länger offen war als erwartet.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nTicketsammlung: {{ queue.title }}\r\nTitel: {{ ticket.title }}\r\nEröffnet: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nErsteller: {{ ticket.submitter_email|default:\"Unbekannt\" }}\r\nPriorität: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nZugewiesen an: {{ ticket.get_assigned_to }}\r\nOnline ansehen: {{ ticket.staff_url }} (Login erforderlich)\r\n\r\nDie ursprüngliche Ticketbeschreibung war:\r\n\r\n{{ ticket.description }}\r\n\r\nBitte prüfen Sie dieses Ticket und versuchen Sie so bald wie möglich eine Lösung zu finden.\r\n\r\n",
@@ -476,12 +437,10 @@
          "plain_text" : "Hallo,\r\n\r\nSie haben kürzlich das Ticket \"{{ ticket.title }}\" bei uns eröffnet. Hiermit möchten wir Ihnen mitteilen, dass dieses Ticket automatisch eskaliert wurde, da es länger offen war als erwartet.\r\n\r\nWir werden Ihr Ticket in Kürze prüfen und so bald wie möglich eine Lösung finden.\r\n\r\nUnter folgendem Link können das Ticket online ansehen: {{ ticket.ticket_url|safe }}.\r\n\r\n",
          "locale" : "de"
       },
-      "pk" : 40,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 41,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hallo,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Gerne teilen wir Ihnen mit, dass ein neues Ticket eröffnet wurde.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Ticketsammlung</b>: {{ queue.title }}<br>\r\n<b>Titel</b>: {{ ticket.title }}<br>\r\n<b>Eröffnet</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Ersteller</b>: {{ ticket.submitter_email|default:\"Unbekannt\" }}<br>\r\n<b>Priorität</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Status</b>: {{ ticket.get_status }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Online ansehen</a></b> um dieses Ticket zu aktualisieren (Login erforderlich)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Beschreibung:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>",
          "heading" : "Neues Ticket eröffnet",
@@ -493,7 +452,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 42,
       "fields" : {
          "subject" : "(Eröffnet)",
          "heading" : "Ihr Ticket wurde eröffnet",
@@ -505,7 +463,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 43,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hallo,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Das folgende Ticket wurde gelöst:</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Ticketsammlung</b>: {{ queue.title }}<br>\r\n<b>Titel</b>: {{ ticket.title }}<br>\r\n<b>Eröffnet</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Ersteller</b>: {{ ticket.submitter_email|default:\"Unbekannt\" }}<br>\r\n<b>Priorität</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Status</b>: {{ ticket.get_status }}<br>\r\n<b>Zugewiesen an</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Online ansehen</a></b> um dieses Ticket zu aktualisieren (Login erforderlich)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Die ursprüngliche Ticketbeschreibung war:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Die vergeschlagene Lösung ist:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Diese Lösung wurde an den Ersteller gesendet, der die Lösung überprüfen muss, bevor dieses Ticket geschlossen werden kann.</p>",
          "heading" : "Ticket gelöst",
@@ -516,7 +473,6 @@
       }
    },
    {
-      "pk" : 44,
       "fields" : {
          "heading" : "Ticket gelöst",
          "template_name" : "resolved_owner",
@@ -536,11 +492,9 @@
          "subject" : "(Gelöst)",
          "plain_text" : "Hallo,\r\n\r\nSie haben kürzlich das Ticket \"{{ ticket.title }}\" bei uns eröffnet. Hiermit möchten wir Ihnen mitteilen, dass dafür eine Lösung gefunden wurde.\r\n\r\nFür das Ticket {{ ticket.ticket }} wurde folgende Lösung vorgeschlagen:\r\n\r\n{{ resolution }}\r\n\r\nWir möchten Sie bitten zu bestätigen, dass diese Lösung Ihren Anforderungen entspricht, damit wir dieses Ticket schließen können. Wenn Sie weitere Fragen haben, oder der Meinung sind, dass diese Lösung nicht ausreichend ist, dann antworten Sie bitte auf diese E-Mail und lassen den Betreff unverändert.\r\n\r\nUnter folgendem Link können Sie das Ticket online ansehen: {{ ticket.ticket_url|safe }}\r\n\r\n",
          "locale" : "de"
-      },
-      "pk" : 45
+      }
    },
    {
-      "pk" : 46,
       "fields" : {
          "heading" : "Ticket aktualisiert",
          "subject" : "(Aktualisiert)",
@@ -552,7 +506,6 @@
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 47,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hallo,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Gerne teilen wir Ihnen mit, dass das Ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") für {{ ticket.submitter_email }}, das Ihnen zugewiesen ist, aktualisiert wurde.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Ticketsammlung</b>: {{ queue.title }}<br>\r\n<b>Titel</b>: {{ ticket.title }}<br>\r\n<b>Eröffnet</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Ersteller</b>: {{ ticket.submitter_email|default:\"Unbekannt\" }}<br>\r\n<b>Priorität</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Status</b>: {{ ticket.get_status }}<br>\r\n<b>Zugewiesen an</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Online ansehen</a></b> um dieses Ticket zu aktualisieren (Login erforderlich)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Die ursprüngliche Ticketbeschreibung war:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Folgender Kommentar wurde hinzugefügt:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: Tahoma, Arial, sans-serif; font-size: 11pt;\">Diese Information wurde {% if private %}nicht {% endif %} an den Ersteller gesendet.</p>",
          "heading" : "Ticket Aktualisiert",
@@ -565,7 +518,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 48,
       "fields" : {
          "template_name" : "updated_submitter",
          "heading" : "Ihr Ticket wurde aktualisiert",
@@ -584,11 +536,9 @@
          "subject" : "(Assigné)",
          "template_name" : "assigned_cc",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Bonjour,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Ce courriel indicatif permet de vous prévenir que le ticket <a href=\"{{ ticket.staff_url }}\"><b>{{ ticket.ticket }}</b></a> (<em>{{ ticket.title }}</em>) par {{ ticket.submitter_email }}  {% if ticket.assigned_to %}a été assigné à {{ ticket.assigned_to }}{% else %} n'est plus assigné à personne{% endif %}.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>File d'attente</b>&nbsp;: {{ ticket.ticket }}<br>\r\n<b>Queue</b>&nbsp;: {{ queue.title }}<br>\r\n<b>Titre</b>&nbsp;: {{ ticket.title }}<br>\r\n<b>Ouvert le</b>&nbsp;: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Soumis par</b>&nbsp;: {{ ticket.submitter_email|default:\"Inconnu\" }}<br>\r\n<b>Priorité</b>&nbsp;: {{ ticket.get_priority_display }}<br>\r\n<b>Statut</b>&nbsp;: {{ ticket.get_status }}<br>\r\n<b>Assigné à</b>&nbsp;: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Voir le ticket en ligne</a></b> pour le mettre à jour (après authentification)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Pour mémoire, la description originelle était&nbsp;:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>"
-      },
-      "pk" : 49
+      }
    },
    {
-      "pk" : 50,
       "fields" : {
          "locale" : "fr",
          "plain_text" : "Bonjour,\r\n\r\nCe courriel indicatif permet de vous prévenir que le ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") pour {{ ticket.submitter_email }} vous a été assigné.\r\n\r\nIdentifiant : {{ ticket.ticket }}\r\nFile d'attente : {{ queue.title }}\r\nTitre : {{ ticket.title }}\r\nOuvert le : {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSoumis par : {{ ticket.submitter_email|default:\"Inconnu\" }}\r\nPriorité : {{ ticket.get_priority_display }}\r\nStatut : {{ ticket.get_status }}\r\nAssigné à : {{ ticket.get_assigned_to }}\r\nAdresse : {{ ticket.staff_url }}\r\n\r\nLa description originelle était :\r\n\r\n{{ ticket.description }}",
@@ -600,7 +550,6 @@
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 51,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Bonjour,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Le ticket <i>{{ ticket.ticket }}</i> ('{{ ticket.title }}'){% if ticket.assigned_to %}, assigné à {{ ticket.get_assigned_to }}{% endif %} a été fermé.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>File d'attente</b>&nbsp;: {{ ticket.ticket }}<br>\r\n<b>Queue</b>&nbsp;: {{ queue.title }}<br>\r\n<b>Titre</b>&nbsp;: {{ ticket.title }}<br>\r\n<b>Ouvert le</b>&nbsp;: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Soumis par</b>&nbsp;: {{ ticket.submitter_email|default:\"Inconnu\" }}<br>\r\n<b>Priorité</b>&nbsp;: {{ ticket.get_priority_display }}<br>\r\n<b>Statut</b>&nbsp;: {{ ticket.get_status }}<br>\r\n<b>Assigné à</b>&nbsp;: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Voir le ticket en ligne</a></b> pour le mettre à jour (après authentification)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Pour mémoire, la description originelle était&nbsp;:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La résolution est :</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ resolution }}</blockquote>",
          "heading" : "Ticket Fermé",
@@ -613,7 +562,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 52,
       "fields" : {
          "plain_text" : "Bonjour,\r\n\r\nLe ticket suivant qui vous est actuellement assigné a été fermé.\r\n\r\n\r\nIdentifiant : {{ ticket.ticket }}\r\nFile d'attente : {{ queue.title }}\r\nTitre : {{ ticket.title }}\r\nOuvert le : {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSoumis par : {{ ticket.submitter_email|default:\"Inconnu\" }}\r\nPriorité : {{ ticket.get_priority_display }}\r\nStatut : {{ ticket.get_status }}\r\nAssigné à : {{ ticket.get_assigned_to }}\r\nAdresse : {{ ticket.staff_url }} (authentification obligatoire)\r\n\r\nLa description originelle était :\r\n\r\n{{ ticket.description }}\r\n\r\nLa résolution est :\r\n\r\n{{ resolution }}",
          "locale" : "fr",
@@ -632,12 +580,10 @@
          "template_name" : "closed_submitter",
          "locale" : "fr",
          "plain_text" : "Bonjour,\r\n\r\nVous avez récemment ouvert chez nous un ticket dont le sujet est \"{{ ticket.title }}\". Ce courriel vous confirme que ce ticket a été fermé.\r\n\r\nSi vous pensez que nous devons encore travailler sur ce problème, faites le nous savoir en répondant à ce courriel en conservant le sujet tel-quel.\r\n\r\nVous pouvez visualiser ce ticket en ligne, en vous rendant à l'adresse {{ ticket.ticket_url|safe }}.\r\n\r\nLa résolution a été motivée ainsi :\r\n\r\n{{ ticket.resolution }}\r\n\r\n"
-      },
-      "pk" : 53
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 54,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Bonjour,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Ce courriel indicatif permet de vous prévenir que le ticket <i>{{ ticket.ticket }}</i> ('{{ ticket.title }}') a vu sa priorité augmenté de manière automatique.</p>\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>File d'attente</b>&nbsp;: {{ ticket.ticket }}<br>\r\n<b>Queue</b>&nbsp;: {{ queue.title }}<br>\r\n<b>Titre</b>&nbsp;: {{ ticket.title }}<br>\r\n<b>Ouvert le</b>&nbsp;: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Soumis par</b>&nbsp;: {{ ticket.submitter_email|default:\"Inconnu\" }}<br>\r\n<b>Priorité</b>&nbsp;: {{ ticket.get_priority_display }}<br>\r\n<b>Statut</b>&nbsp;: {{ ticket.get_status }}<br>\r\n<b>Assigné à</b>&nbsp;: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Voir le ticket en ligne</a></b> pour le mettre à jour (après authentification)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Pour mémoire, la description originelle était&nbsp;:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>",
          "heading" : "Priorité du ticket augmentée",
@@ -656,11 +602,9 @@
          "template_name" : "escalated_submitter",
          "html" : "<p style=\"font-family: sans-serif; font-size: 11pt;\">Bonjour,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">Vous avez récemment ouvert chez nous un ticket dont le sujet est <i>{{ ticket.title }}</i> . Ce courriel vous informe que ce ticket a vu sa priorité augmenté de manière automatique,  vu son délai de résolution plus long que prévu.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">Nous allons reprendre rapidement ce ticket afin d'essayer de le résoudre le plus vite possible.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">Vous pouvez visualiser ce ticket en ligne, en vous rendant à l'adresse <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>"
       },
-      "pk" : 55,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 56,
       "fields" : {
          "template_name" : "escalated_owner",
          "heading" : "Priorité de votre ticket augmentée",
@@ -680,7 +624,6 @@
          "locale" : "fr",
          "plain_text" : "Bonjour,\r\n\r\nCe courriel indicatif permet de vous prévenir qu'un nouveau ticket a été ouvert.\r\n\r\nIdentifiant : {{ ticket.ticket }}\r\nFile d'attente : {{ queue.title }}\r\nTitre : {{ ticket.title }}\r\nOuvert le : {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nSoumis par : {{ ticket.submitter_email|default:\"Inconnu\" }}\r\nPriorité : {{ ticket.get_priority_display }}\r\nStatut : {{ ticket.get_status }}\r\nAssigné à : {{ ticket.get_assigned_to }}\r\nAdresse : {{ ticket.staff_url }}\r\n\r\nDescription :\r\n{{ ticket.description }}\r\n\r\n"
       },
-      "pk" : 57,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -692,12 +635,10 @@
          "template_name" : "newticket_submitter",
          "plain_text" : "Bonjour,\r\n\r\nCe courriel permet de vous informer que nous avons reçu votre demande de support dont le sujet est \"{{ ticket.title }}\".\r\n\r\nVous n'avez rien de plus à faire pour le moment. Votre ticket porte l'identifiant  {{ ticket.ticket }} et sera traité rapidement.\r\n\r\nSi vous voulez nous donner plus de détails ou si vous avez une question concernant ce ticket, merci d'inclure la référence '{{ ticket.ticket }}'  dans le sujet du message. Le plus simple étant d'utiliser la fonction 'répondre' de votre logiciel de messagerie.\r\n\r\nVous pouvez visualiser ce ticket en ligne et y ajouter des informations ou des pièces jointes ainsi que voir les dernières mises à jour en vous rendant à l'adresse {{ ticket.ticket_url|safe }}.\r\n\r\nNous allons traiter votre demande afin, si possible, de la résoudre au plus vite. Vous recevrez des mises à jour ou la réponse au ticket à cette adresse mail.",
          "locale" : "fr"
-      },
-      "pk" : 58
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 59,
       "fields" : {
          "template_name" : "resolved_cc",
          "heading" : "Ticket résolu",
@@ -709,7 +650,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 60,
       "fields" : {
          "subject" : "(Résolu - à vous)",
          "heading" : "Ticket résolu",
@@ -721,7 +661,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 61,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Bonjour,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Vous avez récemment ouvert chez nous un ticket dont le sujet est <i>{{ ticket.title }}</i>. Ce message vous informe d'une résolution de la demande.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La solution suivante a été donnée au ticket <b>{{ ticket.ticket }}</b>:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Merci de confirmer que cette solution vous convient afin que nous puissions clore le ticket. Si vous avez d'autre demandes, ou si vous pensez que cette solution n'est pas adaptée, merci de répondre à ce mail en conservant le sujet tel-quel.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Vous pouvez visualiser ce ticket en ligne, en vous rendant à l'adresse <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>",
          "heading" : "Votre ticket a été résolu",
@@ -740,12 +679,10 @@
          "subject" : "(Mis à jour)",
          "template_name" : "updated_cc",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Bonjour,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Ce courriel indicatif permet de vous prévenir que le ticket  {{ ticket.ticket }} (\"{{ ticket.title }}\") par {{ ticket.submitter_email }}  a été mis à jour.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>File d'attente</b>&nbsp;: {{ ticket.ticket }}<br>\r\n<b>Queue</b>&nbsp;: {{ queue.title }}<br>\r\n<b>Titre</b>&nbsp;: {{ ticket.title }}<br>\r\n<b>Ouvert le</b>&nbsp;: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Soumis par</b>&nbsp;: {{ ticket.submitter_email|default:\"Inconnu\" }}<br>\r\n<b>Priorité</b>&nbsp;: {{ ticket.get_priority_display }}<br>\r\n<b>Statut</b>&nbsp;: {{ ticket.get_status }}<br>\r\n<b>Assigné à</b>&nbsp;: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Voir le ticket en ligne</a></b> pour le mettre à jour (après authentification)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Pour mémoire, la description originelle était&nbsp;:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Le commentaire suivant a été ajouté :</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: Tahoma, Arial, sans-serif; font-size: 11pt;\">Cette information {% if private %}n' a pas{% else %}a{% endif %} été envoyé par mail à l'émetteur.</p>"
-      },
-      "pk" : 62
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 63,
       "fields" : {
          "heading" : "Ticket mis à jour",
          "template_name" : "updated_owner",
@@ -764,7 +701,6 @@
          "plain_text" : "Bonjour,\r\n\r\nVous avez récemment ouvert chez nous un ticket dont le sujet est \"{{ ticket.title }}\". Ce message vous informe d'une mise à jour du ticket.\r\n\r\nLe commentaire suivant a été ajouté au ticket {{ ticket.ticket }} :\r\n\r\n{{ comment }}\r\n\r\nSi vous voulez nous fournir d'autres informations, merci de répondre à ce mail en conservant le sujet tel-quel. Vous pouvez également voir et mettre à jour ce ticket en ligne à l'adresse {{ ticket.ticket_url|safe }}.",
          "locale" : "fr"
       },
-      "pk" : 64,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -776,12 +712,10 @@
          "subject" : "(Assegnato)",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Salve,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Ti è stata inviata questa email per informarti che il ticket <a href=\"{{ ticket.staff_url }}\"><b>{{ ticket.ticket }}</b></a> (<em>{{ ticket.title }}</em>) per {{ ticket.submitter_email }} {% if ticket.assigned_to %}è stato assegnato a {{ ticket.assigned_to }}{% else %}non è più assegnato{% endif %}.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Coda</b>: {{ queue.title }}<br>\r\n<b>Titolo</b>: {{ ticket.title }}<br>\r\n<b>Aperto</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Inserito da</b>: {{ ticket.submitter_email|default:\"Sconosciuto\" }}<br>\r\n<b>Priorità</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stato</b>: {{ ticket.get_status }}<br>\r\n<b>Assegnato a</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Vedi Online</a></b> per aggiornare questo ticket (richiede login)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Per riferimento, la descrizione del ticket era:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>"
       },
-      "pk" : 65,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 66,
       "fields" : {
          "locale" : "it",
          "plain_text" : "Salve,\r\n\r\nTi è stata inviata questa email per informarti che ti è stato assegnato il ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") per {{ ticket.submitter_email }}.\r\n\r\nID Ticket: {{ ticket.ticket }}\r\nCoda: {{ queue.title }}\r\nTitolo: {{ ticket.title }}\r\nAperto: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nInserito da: {{ ticket.submitter_email|default:\"Sconosciuto\" }}\r\nPriorità: {{ ticket.get_priority_display }}\r\nStato: {{ ticket.get_status }}\r\nAssegnato a: {{ ticket.get_assigned_to }}\r\nVedi Online: {{ ticket.staff_url }} (richiede login)\r\n\r\nLa descrizione del ticket è:\r\n\r\n{{ ticket.description }}",
@@ -800,7 +734,6 @@
          "plain_text" : "Salve,\r\n\r\nIl ticket {{ ticket.ticket }} (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, assegnato a {{ ticket.assigned_to }}{% endif %} è stato chiuso.\r\n\r\nID Ticket: {{ ticket.ticket }}\r\nCoda: {{ queue.title }}\r\nTitolo: {{ ticket.title }}\r\nAperto: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nInserito da: {{ ticket.submitter_email|default:\"Sconosciuto\" }}\r\nPriorità: {{ ticket.get_priority_display }}\r\nStato: {{ ticket.get_status }}\r\nAssegnato a: {{ ticket.get_assigned_to }}\r\nVedi Online: {{ ticket.staff_url }} (richiede login)\r\n\r\nLa descrizione del ticket è:\r\n\r\n{{ ticket.description }}\r\n\r\nLa soluzione fornita è:\r\n\r\n{{ resolution }}",
          "locale" : "it"
       },
-      "pk" : 67,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -812,11 +745,9 @@
          "subject" : "(Chiuso)",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Salve,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Il seguente ticket, attualmente assegnato a te, è stato chiuso.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Coda</b>: {{ queue.title }}<br>\r\n<b>Titolo</b>: {{ ticket.title }}<br>\r\n<b>Aperto</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Inserito da</b>: {{ ticket.submitter_email|default:\"Sconosciuto\" }}<br>\r\n<b>Priorità</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stato</b>: {{ ticket.get_status }}<br>\r\n<b>Assegnato a</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Vedi Online</a></b> per aggiornare questo ticket (richiede login)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La descrizione del ticket è:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La soluzione fornita è:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>"
       },
-      "pk" : 68,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 69,
       "fields" : {
          "template_name" : "closed_submitter",
          "heading" : "Ticket Chiuso",
@@ -836,12 +767,10 @@
          "template_name" : "escalated_cc",
          "subject" : "(Priorità)"
       },
-      "pk" : 70,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 71,
       "fields" : {
          "plain_text" : "Salve,\r\n\r\nLa priorità di un ticket a te assegnato è stata automaticamente aumentata in quanto questo è rimasto aperto più del previsto.\r\n\r\nID Ticket: {{ ticket.ticket }}\r\nCoda: {{ queue.title }}\r\nTitolo: {{ ticket.title }}\r\nAperto: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nInserito da: {{ ticket.submitter_email|default:\"Sconosciuto\" }}\r\nPriorità: {{ ticket.get_priority_display }}\r\nStato: {{ ticket.get_status }}\r\nAssegnato a: {{ ticket.get_assigned_to }}\r\nVedi Online: {{ ticket.staff_url }} (richiede login)\r\n\r\nLa descrizione originale del ticket era:\r\n\r\n{{ ticket.description }}\r\n\r\nRiesamina questo ticket e cerca di fornire una soluzione al più presto.",
          "locale" : "it",
@@ -860,12 +789,10 @@
          "subject" : "(Priorità)",
          "locale" : "it",
          "plain_text" : "Salve,\r\n\r\nHai recentemente inserito un ticket dal titolo \"{{ ticket.title }}\". Questa email ti è inviata per informarti che la priorità del ticket è stata automaticamente aumentata in quanto questo è rimasto aperto più a lungo del previsto.\r\n\r\nRiesamineremo a breve il ticket e cercheremo di fornire una soluzione quanto prima.\r\n\r\nSe vuoi visualizzare il ticket online, puoi visitare l'indirizzo {{ ticket.ticket_url|safe }}."
-      },
-      "pk" : 72
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 73,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Salve,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Questa email ti è stata inviata per informarti che è stato aperto un nuovo ticket.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Coda</b>: {{ queue.title }}<br>\r\n<b>Titolo</b>: {{ ticket.title }}<br>\r\n<b>Aperto</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Inserito da</b>: {{ ticket.submitter_email|default:\"Sconosciuto\" }}<br>\r\n<b>Priorità</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stato</b>: {{ ticket.get_status }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Vedi Online</a></b> per aggiornare questo ticket (richiede login)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Descrizione:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>",
          "heading" : "Nuovo Ticket Aperto",
@@ -884,7 +811,6 @@
          "plain_text" : "Salve,\r\n\r\nQuesta email ti è stata inviata per informarti che abbiamo ricevuto la tua richiesta di assistenza dal titolo \"{{ ticket.title }}\".\r\n\r\nNon è necessario fare altro al momento. Il tuo ticket è identificato dal codice {{ ticket.ticket }}, e verrà esaminato al più presto.\r\n\r\nSe vuoi aggiungere ulteriori dettagli o hai domande sul ticket, rispondi a questa email includendo l'id \"{{ ticket.ticket }}\" del ticket nell'oggetto. Il modo più semplice per farlo è premere il pulsante \"rispondi\" del tuo client di posta.\r\n\r\nSe vuoi vedere questo ticket online per aggiungere ulteriori informazioni, allegare file o vedere gli aggiornamenti, puoi visitare l'indirizzo {{ ticket.ticket_url|safe }}.\r\n\r\nAnalizzeremo la tua richiesta e cercheremo di risolverla quanto prima. Riceverai successivi aggiornamenti e la notifica di risoluzione a questo indirizzo email.",
          "locale" : "it"
       },
-      "pk" : 74,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -896,8 +822,7 @@
          "subject" : "(Risolto)",
          "template_name" : "resolved_cc",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Salve,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Il seguente ticket è stato risolto:</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Coda</b>: {{ queue.title }}<br>\r\n<b>Titolo</b>: {{ ticket.title }}<br>\r\n<b>Aperto</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Inserito da</b>: {{ ticket.submitter_email|default:\"Sconosciuto\" }}<br>\r\n<b>Priorità</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stato</b>: {{ ticket.get_status }}<br>\r\n<b>Assegnato a</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Vedi Online</a></b> per aggiornare questo ticket (richiede login)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Per riferimento, la descrizione originale del ticket era:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La risoluzione aggiunta era:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La risoluzione è stata inviata al proprietario del ticket, che dovrà verificarla prima che il ticket possa essere chiuso.</p>"
-      },
-      "pk" : 75
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
@@ -908,11 +833,9 @@
          "template_name" : "resolved_owner",
          "subject" : "(Risolto)",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Salve,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Un ticket a te assegnato è stato risolto.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Coda</b>: {{ queue.title }}<br>\r\n<b>Titolo</b>: {{ ticket.title }}<br>\r\n<b>Aperto</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Inserito da</b>: {{ ticket.submitter_email|default:\"Sconosciuto\" }}<br>\r\n<b>Priorità</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stato</b>: {{ ticket.get_status }}<br>\r\n<b>Assegnato a</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Vedi Online</a></b> per aggiornare questo ticket (richiede login)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La descrizione del ticket è:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La risoluzione fornita è:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La risoluzione è stata inviata al proprietario del ticket, che dovrà verificarla prima che il ticket possa essere chiuso.</p>"
-      },
-      "pk" : 76
+      }
    },
    {
-      "pk" : 77,
       "fields" : {
          "plain_text" : "Salve,\r\n\r\nHai recentemente inserito un ticket con titolo \"{{ ticket.title }}\". Questa email ti è stata inviata per informarti della risoluzione del ticket.\r\n\r\nLa seguente risoluzione è stata indicata per il ticket {{ ticket.ticket }}:\r\n\r\n{{ resolution }}\r\n\r\nPuoi per cortesia confermare che questa soluzione risolva i vostri problemi in modo tale da poter chiudere il ticket? Se hai ulteriori domande, o ritieni che la soluzione proposta non sia adeguata, rispondi a questa email mantenendo invariato l'oggetto.\r\n\r\nSe vuoi vedere il ticket online, puoi visitare l'indirizzo {{ ticket.ticket_url|safe }}",
          "locale" : "it",
@@ -932,7 +855,6 @@
          "locale" : "it",
          "plain_text" : "Salve,\r\n\r\nQuesta email ti è stata inviata per informarti che il ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") per {{ ticket.submitter_email }} è stato aggiornato.\r\n\r\nID Ticket: {{ ticket.ticket }}\r\nCoda: {{ queue.title }}\r\nTitolo: {{ ticket.title }}\r\nAperto: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nInserito da: {{ ticket.submitter_email|default:\"Sconosciuto\" }}\r\nPriorità: {{ ticket.get_priority_display }}\r\nStato: {{ ticket.get_status }}\r\nAssegnato a: {{ ticket.get_assigned_to }}\r\nVedi Online: {{ ticket.staff_url }} (richiede login)\r\n\r\nDescrizione originale:\r\n\r\n{{ ticket.description }}\r\n\r\nIl seguente commento è stato aggiunto:\r\n\r\n{{ comment }}\r\n\r\nQuesta informazione{% if private %} non{% endif %} è stata inviata al proprietario del ticket.\r\n\r\nSe vuoi vedere il ticket online, puoi visitare l'indirizzo {{ ticket.staff_url }}."
       },
-      "pk" : 78,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -944,11 +866,9 @@
          "subject" : "(Updated)",
          "template_name" : "updated_owner"
       },
-      "pk" : 79,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 80,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Salve,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Hai recentemente inserito un ticket con titolo <i>{{ ticket.title }}</i>. Questa email ti è stata inviata per informarti di un aggiornamento alla tua richiesta.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Il seguente commento è stato aggiunto al ticket <b>{{ ticket.ticket }}</b>:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Per fornire informazioni aggiuntive, rispondi a questa email mantenendone l'oggetto invariato. In alternativa, è possibile vedere ed aggiornare il ticket online visitando l'indirizzo <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>",
          "subject" : "(Aggiornato)",
@@ -960,7 +880,6 @@
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 81,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hola,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Este e-mail es para informar que el Ticket <a href=\"{{ ticket.staff_url }}\"><b>{{ ticket.ticket }}</b></a> (<em>{{ ticket.title }}</em>) por {{ ticket.submitter_email }} {% if ticket.assigned_to %} ha sido asignado a {{ ticket.assigned_to }}{% else %} no ha sido asignado{% endif %}.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Cola</b>: {{ queue.title }}<br>\r\n<b>Título</b>: {{ ticket.title }}<br>\r\n<b>Creado</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Remitente</b>: {{ ticket.submitter_email|default:\"Desconocido\" }}<br>\r\n<b>Prioridad</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Estado</b>: {{ ticket.get_status }}<br>\r\n<b>Asignado a</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Ver online</a></b> para actualizar este Ticket (login requerido)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La descripción original es:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>",
          "heading" : "Ticket asignado",
@@ -980,8 +899,7 @@
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hola,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Este e-mail es para informar que el Ticket <a href=\"{{ ticket.staff_url }}\"><b>{{ ticket.ticket }}</b></a> (<em>{{ ticket.title }}</em>) por {{ ticket.submitter_email }} ha sido asignado a <b>usted</b>.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Cola</b>: {{ queue.title }}<br>\r\n<b>Título</b>: {{ ticket.title }}<br>\r\n<b>Creado</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Remitente</b>: {{ ticket.submitter_email|default:\"Desconocido\" }}<br>\r\n<b>Prioridad</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Estado</b>: {{ ticket.get_status }}<br>\r\n<b>Asignado a</b>: USTED<br>\r\n<b><a href='{{ ticket.staff_url }}'>Ver online</a></b> para actualizar el Ticket (login requerido)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La descripción original es:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>",
          "locale" : "es",
          "plain_text" : "Hola,\r\n\r\nEste e-mail es para informar que el Ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") por {{ ticket.submitter_email }} ha sido asignado a usted.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nCola: {{ queue.title }}\r\nTítulo: {{ ticket.title }}\r\nCreado: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nRemitente: {{ ticket.submitter_email|default:\"Desconocido\" }}\r\nPrioridad: {{ ticket.get_priority_display }}\r\nEstado: {{ ticket.get_status }}\r\nAsignado: USTED\r\nVer online: {{ ticket.staff_url }}\r\n\r\nLa descripción original del ticket es:\r\n\r\n{{ ticket.description }}\r\n\r\n"
-      },
-      "pk" : 82
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
@@ -992,8 +910,7 @@
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hola,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">El Ticket <i>{{ ticket.ticket }}</i> ('{{ ticket.title }}'){% if ticket.assigned_to %}, asignado a {{ ticket.get_assigned_to }}{% endif %} ha sido cerrado.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Cola</b>: {{ queue.title }}<br>\r\n<b>Título</b>: {{ ticket.title }}<br>\r\n<b>Creado</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Remitente</b>: {{ ticket.submitter_email|default:\"Desconocido\" }}<br>\r\n<b>Prioridad</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Estado</b>: {{ ticket.get_status }}<br>\r\n<b>Asignado a</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Ver online</a></b> para actualizar este Ticket (login requerido)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La descripción original es:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La solución dada fue:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Para ver este Ticket online, por favor visite <a href='{{ ticket.staff_url }}'>{{ ticket.staff_url }}</a>.</p>",
          "locale" : "es",
          "plain_text" : "Hola,\r\n\r\nEl Ticket {{ ticket.ticket }} (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, asignado a {{ ticket.assigned_to }}{% endif %} ha sido cerrado.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nCola: {{ queue.title }}\r\nTítulo: {{ ticket.title }}\r\nCreado: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nRemitente: {{ ticket.submitter_email|default:\"Desconocido\" }}\r\nPrioridad: {{ ticket.get_priority_display }}\r\nEstado: {{ ticket.get_status }}\r\nAsignado a: {{ ticket.get_assigned_to }}\r\nVer online: {{ ticket.staff_url }} (login requerido)\r\n\r\nLa descripción original es:\r\n\r\n{{ ticket.description }}\r\n\r\nLa solución dada fue:\r\n\r\n{{ resolution }}\r\n\r\n"
-      },
-      "pk" : 83
+      }
    },
    {
       "fields" : {
@@ -1004,7 +921,6 @@
          "locale" : "es",
          "plain_text" : "Hola,\r\n\r\nEl siguiente Ticket asignado a usted ha sido cerrado.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nCola: {{ queue.title }}\r\nTítulo: {{ ticket.title }}\r\nCreado: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nRemitente: {{ ticket.submitter_email|default:\"Desconocido\" }}\r\nPrioridad: {{ ticket.get_priority_display }}\r\nEstado: {{ ticket.get_status }}\r\nAsignado a: {{ ticket.get_assigned_to }}\r\nVer online: {{ ticket.staff_url }} (login requerido)\r\n\r\nPara ver este Ticket online, por favor visite {{ ticket.staff_url }}.\r\n\r\n"
       },
-      "pk" : 84,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1016,11 +932,9 @@
          "heading" : "Ticket cerrado",
          "subject" : "(cerrado)",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hola,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Recientemente usted envió el Ticket <i>{{ ticket.title }}</i>. Este e-mail es para confirmar que el Ticket ha sido cerrado.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">La solución dada es:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Para ver este Ticket online, por favor visite <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>. Si cree que se requiere trabajo adicional, por favor déjanoslo saber respondiendo a este correo dejando el asunto intacto.</p>"
-      },
-      "pk" : 85
+      }
    },
    {
-      "pk" : 86,
       "fields" : {
          "subject" : "(Escalado)",
          "heading" : "Ticket escalado",
@@ -1033,7 +947,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 87,
       "fields" : {
          "locale" : "es",
          "plain_text" : "Hola,\r\n\r\nRecientemente usted envió el Ticket \"{{ ticket.title }}\". Este e-mail es para informarle que su Ticket ha sido escalado ya que ha estado abierto por mas tiempo del esperado.\r\n\r\nSe revisará su Ticket para darle una solución tan pronto como sea posible.\r\n\r\nPara ver este Ticket online, por favor visite {{ ticket.ticket_url|safe }}.\r\n\r\n",
@@ -1052,7 +965,6 @@
          "locale" : "es",
          "plain_text" : "Hola,\r\n\r\nUn Ticket asignado a usted ha sido automaticamente escalado ya que ha estado abierto por mas tiempo del esperado.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nCola: {{ queue.title }}\r\nTítulo: {{ ticket.title }}\r\nCreado: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nRemitente: {{ ticket.submitter_email|default:\"Desconocido\" }}\r\nPrioridad: {{ ticket.get_priority_display }}\r\nEstado: {{ ticket.get_status }}\r\nAsignado a: {{ ticket.get_assigned_to }}\r\nVer online: {{ ticket.staff_url }} (login requerido)\r\n\r\nLa descripción original es::\r\n\r\n{{ ticket.description }}\r\n\r\nPor favor revisar este Ticket e intentar dar una solución tan pronto como sea posible.\r\n\r\n"
       },
-      "pk" : 88,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1064,11 +976,9 @@
          "heading" : "Nuevo Ticket creado",
          "template_name" : "newticket_cc",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Hola,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Este e-mail es para informar que un Ticket ha sido creado.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Cola</b>: {{ queue.title }}<br>\r\n<b>Título</b>: {{ ticket.title }}<br>\r\n<b>Creado</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Remitente</b>: {{ ticket.submitter_email|default:\"Desconocido\" }}<br>\r\n<b>Prioridad</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Estado</b>: {{ ticket.get_status }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Ver online</a></b> para actualizar este Ticket (login requerido)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Descripción:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>"
-      },
-      "pk" : 89
+      }
    },
    {
-      "pk" : 90,
       "fields" : {
          "plain_text" : "Hola,\r\n\r\nEste e-mail es para informar que recibimos su consulta \"{{ ticket.title }}\". \r\n\r\nUsted no debe realizar nada en este momento. Su Ticket está identificado con el número {{ ticket.ticket }} y será respondido prontamente.\r\n\r\nSi desea enviar detalles adicionales, o si tiene cualquier consulta con respecto a este Ticket por favor incluya el Ticket ID '{{ ticket.ticket }}' en el asunto. La manera mas fácil de hacerlo es presionando el botón de \"respuesta\" a este mensaje.\r\n\r\nPara ver este Ticket online y proveer información adicional, añadir archivos adjuntos o ver actualizaciones recientes, por favor visite {{ ticket.ticket_url|safe }}.\r\n\r\nNosotros trabajaremos en su consulta y la resolveremos tan pronto como sea posible. Usted recibirá actualizaciones y la solución a su consulta a través de este e-mail.\r\n",
          "locale" : "es",
@@ -1088,12 +998,10 @@
          "subject" : "(Resuelto)",
          "plain_text" : "Hola,\r\n\r\nEl siguiente Ticket ha sido resuelto:\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nCola: {{ queue.title }}\r\nTítulo: {{ ticket.title }}\r\nCreado: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nRemitente: {{ ticket.submitter_email|default:\"Desconocido\" }}\r\nPrioridad: {{ ticket.get_priority_display }}\r\nEstado: {{ ticket.get_status }}\r\nAsignado a: {{ ticket.get_assigned_to }}\r\nVer online: {{ ticket.staff_url }} (login requerido)\r\n\r\nLa descripción original es:\r\n\r\n{{ ticket.description }}\r\n\r\nLa solución dada fue:\r\n\r\n{{ ticket.resolution }}\r\n\r\nEsta solucion ha sido enviada al remitente, quien realizará la verificación antes de que pueda cerrar el Ticket.\r\n\r\n",
          "locale" : "es"
-      },
-      "pk" : 91
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 92,
       "fields" : {
          "heading" : "Ticket resuelto",
          "subject" : "(Resuelto)",
@@ -1112,7 +1020,6 @@
          "plain_text" : "Hola,\r\n\r\nRecientemente usted envió el Ticket \"{{ ticket.title }}\". Este e-mail es para informar que su Ticket ha sido resuelto.\r\n\r\nLa siguiente solución fue dada a su Ticket {{ ticket.ticket }}:\r\n\r\n{{ resolution }}\r\n\r\n¿Puede confirmar que esta solución cumple con lo que necesita para cerrar este Ticket? Si tiene otras consultas, o cree que esta solución no es la adecuada, por favor responda este mensaje manteniendo el asunto intacto.\r\n\r\nSi desea ver este Ticket online, por favor visite {{ ticket.ticket_url|safe }}\r\n\r\n",
          "locale" : "es"
       },
-      "pk" : 93,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1124,7 +1031,6 @@
          "locale" : "es",
          "plain_text" : "Hola,\r\n\r\nEste e-mail es para informar que el Ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") por {{ ticket.submitter_email }} ha sido actualizado.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nCola: {{ queue.title }}\r\nTítulo: {{ ticket.title }}\r\nCreado: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nRemitente: {{ ticket.submitter_email|default:\"Desconocido\" }}\r\nPrioridad: {{ ticket.get_priority_display }}\r\nEstado: {{ ticket.get_status }}\r\nAsignado a: {{ ticket.get_assigned_to }}\r\nVer online: {{ ticket.staff_url }} (login requerido)\r\n\r\nDescripción:\r\n\r\n{{ ticket.description }}\r\n\r\nSe agregó el siguiente comentario:\r\n\r\n{{ comment }}\r\n\r\nEsta información {% if private %}no {% endif %} fue enviada al remitente.\r\n\r\nSi desea ver este Ticket online, por favor visite {{ ticket.staff_url }}.\r\n\r\n"
       },
-      "pk" : 94,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1136,7 +1042,6 @@
          "heading" : "Ticket actualizado",
          "subject" : "(Actualizado)"
       },
-      "pk" : 95,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1148,8 +1053,7 @@
          "heading" : "Su Ticket ha sido actualizado",
          "subject" : "(Actualizado)",
          "template_name" : "updated_submitter"
-      },
-      "pk" : 96
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
@@ -1160,12 +1064,10 @@
          "heading" : "工单已分配",
          "template_name" : "assigned_cc",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">您好,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">温馨提示, {{ ticket.submitter_email }}的工单 <a href=\"{{ ticket.staff_url }}\"><b>{{ ticket.ticket }}</b></a> (<em>{{ ticket.title }}</em>)  {% if ticket.assigned_to %}已经分配给 {{ ticket.assigned_to }}{% else %}还未分配{% endif %}.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>工单 ID</b>: {{ ticket.ticket }}<br>\r\n<b>待办</b>: {{ queue.title }}<br>\r\n<b>标题</b>: {{ ticket.title }}<br>\r\n<b>已打开</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>提交人</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>优先级</b>: {{ ticket.get_priority_display }}<br>\r\n<b>状态</b>: {{ ticket.get_status }}<br>\r\n<b>已分配给</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>在线查看</a></b> 更新此工单 (需要登录)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">原工单描述参考：:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>"
-      },
-      "pk" : 97
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 98,
       "fields" : {
          "heading" : "工单已分配给您",
          "subject" : "(已分配给您)",
@@ -1184,8 +1086,7 @@
          "template_name" : "closed_cc",
          "heading" : "工单已关闭",
          "subject" : "(已关闭)"
-      },
-      "pk" : 99
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
@@ -1196,12 +1097,10 @@
          "subject" : "(已关闭)",
          "template_name" : "closed_owner",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">您好,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">以下分配给您的工单, 已经关闭</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>工单 ID</b>: {{ ticket.ticket }}<br>\r\n<b>待办</b>: {{ queue.title }}<br>\r\n<b>标题</b>: {{ ticket.title }}<br>\r\n<b>已打开</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>提交人</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>优先级</b>: {{ ticket.get_priority_display }}<br>\r\n<b>状态</b>: {{ ticket.get_status }}<br>\r\n<b>已分配给</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>在线查看</a></b> 更新此工单 (需要登录)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">原工单描述参考：:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">提供的解决方案为:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>"
-      },
-      "pk" : 100
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 101,
       "fields" : {
          "plain_text" : "您好,\r\n\r\n您最近记录了主题为\"{{ ticket.title }}\"的工单. 本邮件确认工单已经 关闭\r\n\r\nI如果您认为还需要后续工作， 请用原标题回复此邮件.\r\n\r\n如果您想在线查看， 可以访问 {{ ticket.ticket_url|safe }}.\r\n\r\n提供的解决方案为:\r\n\r\n{{ ticket.resolution }}\r\n\r\n",
          "locale" : "zh",
@@ -1220,11 +1119,9 @@
          "heading" : "工单 已经提升优先级",
          "subject" : "(已经提升优先级)"
       },
-      "pk" : 102,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 103,
       "fields" : {
          "locale" : "zh",
          "plain_text" : "您好,\r\n\r\nA 分配给您的当前工单已经自动提升优先级， 因为打开时间已经超过预期.\r\n\r\n工单 ID: {{ ticket.ticket }}\r\n待办: {{ queue.title }}\r\n标题: {{ ticket.title }}\r\n已打开: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\n提交人: {{ ticket.submitter_email|default:\"Unknown\" }}\r\n优先级:{{ ticket.get_priority_display }}\r\n状态: {{ ticket.get_status }}\r\n已分配给: {{ ticket.get_assigned_to }}\r\n在线查看: {{ ticket.staff_url }} (需要登录)\r\n\r\n原始描述为:\r\n\r\n{{ ticket.description }}\r\n\r\n请查看此工单并尽快提供解决方案.\r\n\r\n",
@@ -1244,11 +1141,9 @@
          "heading" : "您的 工单 已经 已经提升优先级",
          "template_name" : "escalated_submitter"
       },
-      "pk" : 104,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 105,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">您好,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">温馨提示： 新工单已经打开.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>工单 ID</b>: {{ ticket.ticket }}<br>\r\n<b>待办</b>: {{ queue.title }}<br>\r\n<b>标题</b>: {{ ticket.title }}<br>\r\n<b>已打开</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>提交人</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>优先级</b>: {{ ticket.get_priority_display }}<br>\r\n<b>状态</b>: {{ ticket.get_status }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>在线查看</a></b> 更新此工单 (需要登录)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Description:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>",
          "heading" : "新工单已打开",
@@ -1261,7 +1156,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 106,
       "fields" : {
          "locale" : "zh",
          "plain_text" : "您好,\r\n\r\n温馨提示： 我们已经收到您主题为 \"{{ ticket.title }}\" 的查询. \r\n\r\n您当前什么都不用做. 您的工单已经分配编号 {{ ticket.ticket }} 且将很快收到回复.\r\n\r\n如果您想告诉我们更多详情, 或者要查询此工单, 请在主题带上工单id '{{ ticket.ticket }}' . 最简单方式就是按下此消息 \"回复\" .\r\n\r\n如果您希望在线查看并提供此工单的更多信息, 附加文件或者查看最近更新, 您可以访问 {{ ticket.ticket_url|safe }}.\r\n\r\n我们将调查您的问题并尽快解决. 您将通过此邮箱收到后续更新和解决方案.\r\n",
@@ -1272,7 +1166,6 @@
       }
    },
    {
-      "pk" : 107,
       "fields" : {
          "locale" : "zh",
          "plain_text" : "您好,\r\n\r\n以下工单 已经 解决:\r\n\r\n工单 ID: {{ ticket.ticket }}\r\n待办: {{ queue.title }}\r\n标题: {{ ticket.title }}\r\n已打开: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\n提交人: {{ ticket.submitter_email|default:\"Unknown\" }}\r\n优先级:{{ ticket.get_priority_display }}\r\n状态: {{ ticket.get_status }}\r\n已分配给: {{ ticket.get_assigned_to }}\r\n在线查看: {{ ticket.staff_url }} (需要登录)\r\n\r\n原始描述为:\r\n\r\n{{ ticket.description }}\r\n\r\n提供的解决方案为:\r\n\r\n{{ ticket.resolution }}\r\n\r\n此方案已经 邮件发送给提交者, 在您关闭之前需要他先确认.\r\n\r\n",
@@ -1285,7 +1178,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 108,
       "fields" : {
          "locale" : "zh",
          "plain_text" : "您好,\r\n\r\nA 当前分配给您的工单已经 解决.\r\n\r\n工单 ID: {{ ticket.ticket }}\r\n待办: {{ queue.title }}\r\n标题: {{ ticket.title }}\r\n已打开: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\n提交人: {{ ticket.submitter_email|default:\"Unknown\" }}\r\n优先级:{{ ticket.get_priority_display }}\r\n状态: {{ ticket.get_status }}\r\n已分配给: {{ ticket.get_assigned_to }}\r\n在线查看: {{ ticket.staff_url }} (需要登录)\r\n\r\n原始描述为:\r\n\r\n{{ ticket.description }}\r\n\r\n提供的方案为:\r\n\r\n{{ ticket.resolution }}\r\n\r\n此方案已经 邮件发送给提交者, 在您关闭之前需要他先确认.\r\n\r\n",
@@ -1304,12 +1196,10 @@
          "subject" : "(解决)",
          "locale" : "zh",
          "plain_text" : "您好,\r\n\r\n您最近记录了主题为\"{{ ticket.title }}\"的工单. 此邮件是要告知您解决方案.\r\n\r\n工单添加了以下解决方案 {{ ticket.ticket }}:\r\n\r\n{{ resolution }}\r\n\r\n请您确认下此解决方案是否解决了您的问题， 这样我们可以关闭此工单? 如果有更多问题或者认为方案不够充分，, 请继续使用邮件的主题回复此邮件.\r\n\r\n如果您想在线查看， 可以访问 {{ ticket.ticket_url|safe }}\r\n\r\n"
-      },
-      "pk" : 109
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 110,
       "fields" : {
          "plain_text" : "您好,\r\n\r\n温馨提示, 提交者{{ ticket.submitter_email }}的工单{{ ticket.ticket }} 已经更新.\r\n\r\n工单 ID: {{ ticket.ticket }}\r\n待办: {{ queue.title }}\r\n标题: {{ ticket.title }}\r\n已打开: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\n提交人: {{ ticket.submitter_email|default:\"Unknown\" }}\r\n优先级:{{ ticket.get_priority_display }}\r\n状态: {{ ticket.get_status }}\r\n已分配给: {{ ticket.get_assigned_to }}\r\n在线查看: {{ ticket.staff_url }} (需要登录)\r\n\r\n原始描述:\r\n\r\n{{ ticket.description }}\r\n\r\n已添加以下评论:\r\n\r\n{{ comment }}\r\n\r\n本信息 {% if private %}还没有{% else %} 已经 {% endif %} 邮件发送给提交者.\r\n\r\n如果您想在线查看， 可以访问 {{ ticket.staff_url }}.\r\n\r\n",
          "locale" : "zh",
@@ -1321,7 +1211,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 111,
       "fields" : {
          "locale" : "zh",
          "plain_text" : "您好,\r\n\r\n温馨提示, 提交者分配给{{ ticket.submitter_email }} 您的工单 {{ ticket.ticket }} (\"{{ ticket.title }}\") , 已经更新.\r\n\r\n工单 ID: {{ ticket.ticket }}\r\n待办: {{ queue.title }}\r\n标题: {{ ticket.title }}\r\n已打开: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\n提交人: {{ ticket.submitter_email|default:\"Unknown\" }}\r\n优先级:{{ ticket.get_priority_display }}\r\n状态: {{ ticket.get_status }}\r\n已分配给: {{ ticket.get_assigned_to }}\r\n在线查看: {{ ticket.staff_url }} (需要登录)\r\n\r\n原始描述:\r\n\r\n{{ ticket.description }}\r\n\r\n添加了一下评论:\r\n\r\n{{ comment }}\r\n\r\n本信息 {% if private %}还没有 {% endif %} 邮件发送给提交者.\r\n\r\n如果您想在线查看， 可以访问 {{ ticket.staff_url }}\r\n\r\n",
@@ -1333,7 +1222,6 @@
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 112,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">您好,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">您最近记录了主题为<i>{{ ticket.title }}</i>的工单. 此邮件是告知您工单的更新.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">工单添加了以下评论 <b>{{ ticket.ticket }}</b>:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">如果你需要提供更多信息, 请继续使用邮件的主题回复此邮件. 或者您可以在线查看和更新此工单 <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>",
          "template_name" : "updated_submitter",
@@ -1352,12 +1240,10 @@
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Dzień dobry,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Informacja o nowo zarejestrowanym zgłoszeniu.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Identyfikator</b>: {{ ticket.ticket }}<br>\r\n<b>Kolejka</b>: {{ queue.title }}<br>\r\n<b>Tytuł</b>: {{ ticket.title }}<br>\r\n<b>Data Zgłoszenia</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Zgłaszający</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Priorytet</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Status</b>: {{ ticket.get_status }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Zobacz Online</a></b> aby zaktualizować zgłoszenie (wymagana autoryzacja)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Oryginalny opis zgłoszenia:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>",
          "plain_text" : "Dzień dobry,\r\n\r\nInformacja o nowo zarejestrowanym zgłoszeniu.\r\n\r\nIdentyfikator zgłoszenia: {{ ticket.ticket }}\r\nKolejka: {{ queue.title }}\r\nTytuł: {{ ticket.title }}\r\nData Zgłoszenia: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZgłaszający: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriorytet: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nZobacz: {{ ticket.staff_url }} (wymagana autoryzacja)\r\n\r\nOryginalny opis zgłoszenia:\r\n{{ ticket.description }}\r\n\r\n\r\n",
          "locale" : "pl"
-      },
-      "pk" : 113
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 114,
       "fields" : {
          "plain_text" : "Dzień dobry,\r\n\r\nTo jest  wiadomość e-mail z informacją, że otrzymaliśmy Twoje zapytanie do działu pomocy technicznej o temacie \"{{ ticket.title }}\". \r\n\r\nNa tym etapie nie musisz robić nic więcej. Twoje zgłoszenie otrzymało numer  {{ ticket.ticket }} i wkrótce otrzymasz odpowiedź.\r\n\r\nJeśli chcesz przesłać nam dalsze szczegóły lub masz pytania dotyczące tego zgłoszenia, podaj w temacie identyfikator zgłoszenia '{{ ticket.ticket }}'. Najprostrzym sposobem na zrobienie tego jest \"odpowiedź\" na tę wiadomość e-mail.\r\n\r\nJeśli chcesz wyświetlić to zgłoszenie online, aby podać dalsze informacje, załączyć pliki lub wyświetlić najnowsze aktualizacje, możesz odwiedzić stronę {{ ticket.ticket_url|safe }}.\r\n\r\nZbadamy Twoje zapytanie i spróbujemy je jak najszybciej rozwiązać. Otrzymasz dalsze aktualizacje i rozwiązanie za pośrednictwem tego adresu e-mail.\r\n\r\n\r\n",
          "locale" : "pl",
@@ -1368,7 +1254,6 @@
       }
    },
    {
-      "pk" : 115,
       "fields" : {
          "locale" : "pl",
          "plain_text" : "Dzień dobry,\r\n\r\nTo jest wiadomość e-mail z informacją, że zgłoszenie {{ ticket.ticket }} (\"{{ ticket.title }}\") na {{ ticket.submitter_email }} zostało {% if ticket.assigned_to %}przypisane do {{ ticket.assigned_to }}{% else %}nieprzypisane{% endif %}.\r\n\r\nIdentyfikator Zgłoszenia: {{ ticket.ticket }}\r\nKolejka: {{ queue.title }}\r\nTytuł: {{ ticket.title }}\r\nData Zgłoszenia: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZgłaszający: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriorytet: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nPrzypisane Do: {{ ticket.get_assigned_to }}\r\nZobacz Online: {{ ticket.staff_url }} (wymagana autoryzacja)\r\n\r\nOryginaly opis zgłoszenia:\r\n\r\n{{ ticket.description }}\r\n\r\n",
@@ -1380,7 +1265,6 @@
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 116,
       "fields" : {
          "plain_text" : "Dzień dobry,\r\n\r\nTo jest wiadomość e-mail z informacją, że zgłoszenie {{ ticket.ticket }} (\"{{ ticket.title }}\") od {{ ticket.submitter_email }} zostało Ci przypisane.\r\n\r\nIdentyfikator Zgłoszenia: {{ ticket.ticket }}\r\nKolejka: {{ queue.title }}\r\nTytuł: {{ ticket.title }}\r\nData Zgłoszenia: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZgłaszający: {{ ticket.submitter_email|default:\"Brak\" }}\r\nPriorytet: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nPrzypisane Do: {{ ticket.get_assigned_to }}\r\nZobacz Online: {{ ticket.staff_url }} (wymagana autoryzacja)\r\n\r\nOryginaly opis zgłoszenia:\r\n\r\n{{ ticket.description }}\r\n\r\n",
          "locale" : "pl",
@@ -1400,11 +1284,9 @@
          "heading" : "Zgłoszenie zaktualizowane",
          "subject" : "(Zaktualizowane)",
          "template_name" : "updated_cc"
-      },
-      "pk" : 117
+      }
    },
    {
-      "pk" : 118,
       "fields" : {
          "plain_text" : "Dzień dobry,\r\n\r\nTo jest wiadomość e-mail z informacją, że zgłoszenie {{ ticket.ticket }} (\"{{ ticket.title }}\") od {{ ticket.submitter_email }}, które zostało Ci przydzielone, zostało zaktualizowane.\r\n\r\nIdentyfikator Zgłoszenia: {{ ticket.ticket }}\r\nKolejka: {{ queue.title }}\r\nTytuł: {{ ticket.title }}\r\nData Zgłoszenia: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZgłaszający: {{ ticket.submitter_email|default:\"Brak\" }}\r\nPriorytet: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nPrzypisane Do: {{ ticket.get_assigned_to }}\r\nZobacz Online: {{ ticket.staff_url }} ( wymagana autoryzacja )\r\n\r\nOryginaly opis zgłoszenia:\r\n\r\n{{ ticket.description }}\r\n\r\n\r\nNastępujący komentarz został dodany:\r\n\r\n{{ comment }}\r\n\r\nTa informacja została {% if private %}nie została {% endif %} wysłana do zgłaszającego.\r\n\r\nJeśli chcesz zobaczyć to zgłoszenie online, możesz dokonać tego pod adresem {{ ticket.staff_url }}\r\n\r\n\r\n",
          "locale" : "pl",
@@ -1424,11 +1306,9 @@
          "heading" : "Twoje zgłoszenie zostało zaktualizowane",
          "subject" : "(Zaktualizowane)",
          "template_name" : "updated_submitter"
-      },
-      "pk" : 119
+      }
    },
    {
-      "pk" : 120,
       "fields" : {
          "locale" : "pl",
          "plain_text" : "Dzień dobry,\r\n\r\nTwój problem został rozwiązany:\r\n\r\nIdentyfikator Zgłoszenia: {{ ticket.ticket }}\r\nKolejka: {{ queue.title }}\r\nTytuł: {{ ticket.title }}\r\nData Zgłoszenia: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZgłaszający: {{ ticket.submitter_email|default:\"Brak\" }}\r\nPriorytet: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nPrzypisane Do: {{ ticket.get_assigned_to }}\r\nZobacz Online: {{ ticket.staff_url }} ( wymagana autoryzacja )\r\n\r\nOryginaly opis zgłoszenia:\r\n\r\n{{ ticket.description }}\r\n\r\nRozwiązanie problemu:\r\n\r\n{{ ticket.resolution }}\r\n\r\nRozwiązanie problemu zostało przesłane do osoby zgłaszającej problem, która zweryfikuje zaproponowane rozwiązanie, zanim będzie można zamknąć zgłoszenie.\r\n\r\n\r\n",
@@ -1448,8 +1328,7 @@
          "subject" : "(Rozwiązane)",
          "template_name" : "resolved_owner",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Dzień dobry,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Zgłoszenie przypisane do Ciebie zostało rozwiązane.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Identyfikator Zgłoszenia:</b>: {{ ticket.ticket }}<br>\r\n<b>Kolejka</b>: {{ queue.title }}<br>\r\n<b>Tytuł</b>: {{ ticket.title }}<br>\r\n<b>Data Zgłoszenia</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Zgłaszający</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Priorytet</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Status</b>: {{ ticket.get_status }}<br>\r\n<b>Przypisane Do</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Zobacz Online</a></b> aby zaktualizować zgłoszenie (wymagana autoryzacja)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Oryginalny opis zgłoszenia:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Rozwiązanie problemu:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Rozwiązanie problemu zostało przesłane do osoby zgłaszającej problem, która zweryfikuje zaproponowane rozwiązanie, zanim będzie można zamknąć zgłoszenie.</p>"
-      },
-      "pk" : 121
+      }
    },
    {
       "fields" : {
@@ -1460,11 +1339,9 @@
          "template_name" : "resolved_submitter",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Dzień dobry,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Ostatnio zarejestrowałeś u nas zgłoszenie <i>{{ ticket.title }}</i> Ninejszy e-mail jest informacją dla Ciebie, iż udało nam się rozwiązać twój problem.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Następujące rozwiązanie zostało zaproponowane dla zgłoszenia <b>{{ ticket.ticket }}</b>:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ resolution }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Czy możesz potwierdzić, że to rozwiązane spełnia twoje potrzeby, abyśmy mogli zamknąć to zgłoszenie ? Jeśli masz dalsze pytania lub uważasz, że to rozwiązane jest satysfakcjonujące, odpowiedz na tego e-maila zachowując tytuł e-maila  w nienaruszonym stanie.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Jeśli chcesz zobaczyć Twoje zgłoszenie online, proszę wejdź na stronę  <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>"
       },
-      "pk" : 122,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 123,
       "fields" : {
          "locale" : "pl",
          "plain_text" : "Dzień dobry,\r\n\r\nzgłoszenie {{ ticket.ticket }} (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, przypisane do {{ ticket.assigned_to }}{% endif %} zostało zamknięte.\r\n\r\nIdentyfikator Zgłoszenia: {{ ticket.ticket }}\r\nKolejka: {{ queue.title }}\r\nTytuł: {{ ticket.title }}\r\nData Zgłoszenia: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZgłaszający: {{ ticket.submitter_email|default:\"Brak\" }}\r\nPriorytet: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nPrzypisane Do: {{ ticket.get_assigned_to }}\r\nZobacz Online: {{ ticket.staff_url }} ( wymagana autoryzacja )\r\n\r\nOryginaly opis zgłoszenia:\r\n\r\n{{ ticket.description }}\r\n\r\nRozwiązanie problemu:\r\n\r\n{{ resolution }}\r\n\r\n\r\n",
@@ -1476,7 +1353,6 @@
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 124,
       "fields" : {
          "locale" : "pl",
          "plain_text" : "Dzień dobry,\r\n\r\nZgłoszenie przypisane do Ciebie zostało zamknięte.\r\n\r\nIdentyfikator Zgłoszenia: {{ ticket.ticket }}\r\nKolejka: {{ queue.title }}\r\nTytuł: {{ ticket.title }}\r\nData Zgłoszenia: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZgłaszający: {{ ticket.submitter_email|default:\"Brak\" }}\r\nPriorytet: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nPrzypisane Do: {{ ticket.get_assigned_to }}\r\nZobacz Online: {{ ticket.staff_url }} ( wymagana autoryzacja )\r\n\r\nJeśli chcesz zobaczyć zgłoszenie online, odwiedź stronę {{ ticket.staff_url }}\r\n\r\n\r\n",
@@ -1488,7 +1364,6 @@
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 125,
       "fields" : {
          "locale" : "pl",
          "plain_text" : "Dzień dobry,\r\n\r\nOstatnio zarejestrowałeś u nas zgłoszenie \"{{ ticket.title }}\". Ninejszy e-mail jest informacją dla Ciebie, iż zgłoszenie zostało zamknięte.\r\n\r\nJeśli uważasz, że dla tego zgłoszenia w dalszym ciągu  wymagana jest dalsza praca, daj nam znać. Po prostu odpowiedz na ten e-mail zachowując tytuł wiadomości w nienaruszonym stanie.\r\n\r\nJeśli chcesz zobaczyć Twoje zgłoszenie online, proszę wejdź na stronę {{ ticket.ticket_url|safe }}.\r\n\r\nRozwiązanie problemu:\r\n\r\n{{ ticket.resolution }}\r\n\r\n\r\n",
@@ -1508,11 +1383,9 @@
          "template_name" : "escalated_cc",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Dzień dobry,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">To jest wiadomość e-mail z informacją, że dla zgłoszenia <i>{{ ticket.ticket }}</i> ('{{ ticket.title }}') został zmieniony priorytet automatycznie.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Identyfikator Zgłoszenia:</b>: {{ ticket.ticket }}<br>\r\n<b>Kolejka</b>: {{ queue.title }}<br>\r\n<b>Tytuł</b>: {{ ticket.title }}<br>\r\n<b>Data Zgłoszenia</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Zgłaszający</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Priorytet</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Status</b>: {{ ticket.get_status }}<br>\r\n<b>Przypisane Do</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Zobacz Online</a></b> aby zaktualizować zgłoszenie (wymagana autoryzacja)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Oryginalny opis zgłoszenia:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>"
       },
-      "pk" : 126,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 127,
       "fields" : {
          "locale" : "pl",
          "plain_text" : "Dzień dobry,\r\n\r\nDla zgłoszenia, które zostało Tobie przypisane, został autmoatycznie zmieniony jego priorytet, ponieważ było otwarte dłużej niż oczekiwano.\r\n\r\nIdentyfikator Zgłoszenia: {{ ticket.ticket }}\r\nKolejka: {{ queue.title }}\r\nTytuł: {{ ticket.title }}\r\nData Zgłoszenia: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZgłaszający: {{ ticket.submitter_email|default:\"Brak\" }}\r\nPriorytet: {{ ticket.get_priority_display }}\r\nStatus: {{ ticket.get_status }}\r\nPrzypisane Do: {{ ticket.get_assigned_to }}\r\nZobacz Online: {{ ticket.staff_url }} ( wymagana autoryzacja )\r\n\r\nOryginaly opis zgłoszenia:\r\n\r\n{{ ticket.description }}\r\n\r\nPrzejrzyj to zgłoszenie i postaraj się jak najszybciej rozwiązać problem.\r\n\r\n\r\n",
@@ -1532,7 +1405,6 @@
          "subject" : "(Eskalacja)",
          "html" : "<p style=\"font-family: sans-serif; font-size: 11pt;\">Dzień dobry,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">Ostatnio zarejestrowałeś u nas zgłoszenie <i>{{ ticket.title }}</i>. Ten e-mail ma na celu poinformowanie Cię o automatycznej zmianie priorytetu dla Twojego zgłoszenia, ponieważ był on otwarty dłużej niż oczekiwano.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">Niedługo przejrzymy Twoje zgłoszenie i postaramy się jak najszybciej rozwiązać problem.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">Jeśli chcesz zobaczyć Twoje zgłoszenie online, proszę wejdź na stronę <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>"
       },
-      "pk" : 128,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1544,11 +1416,9 @@
          "locale" : "cs",
          "plain_text" : "Dobrý den,\r\n\r\ntímto automaticky generovaným e-mailem Vám dáváme na vědomí, že ticket {{ ticket.ticket }} (\"{{ ticket.title }}\") od {{ ticket.submitter_email }} {% if ticket.assigned_to %}byl přiřazen {{ ticket.assigned_to }}{% else %}a nebyl nikomu přiřazen{% endif %}.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nFronta: {{ queue.title }}\r\nNadpis: {{ ticket.title }}\r\nOtevřeno: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZadavatel: {{ ticket.submitter_email|default:\"Neznámý\" }}\r\nPriorita: {{ ticket.get_priority_display }}\r\nStav: {{ ticket.get_status }}\r\nPřiřazeno: {{ ticket.get_assigned_to }}\r\nProhlédnout on-line: {{ ticket.staff_url }}\r\n\r\nPůvodní zadání ticketu je:\r\n\r\n{{ ticket.description }}"
       },
-      "pk" : 129,
       "model" : "helpdesk.emailtemplate"
    },
    {
-      "pk" : 130,
       "fields" : {
          "template_name" : "assigned_owner",
          "heading" : "Ticket Vám byl přiřazen",
@@ -1568,7 +1438,6 @@
          "template_name" : "closed_cc",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Dobrý den,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Ticket {{ ticket.ticket }} (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, přiřazený {{ ticket.assigned_to }}{% endif %} byl uzavřen.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Fronta</b>: {{ queue.title }}<br>\r\n<b>Nadpis</b>: {{ ticket.title }}<br>\r\n<b>Otevřeno</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Zadavatel</b>: {{ ticket.submitter_email|default:\"Neznámý\" }}<br>\r\n<b>Priorita</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stav</b>: {{ ticket.get_status }}<br>\r\n<b>Přiřazeno</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Prohlédnout online</a></b> nebo aktualizovat (nutné přihlášení)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Původní popis:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Důvod uzavření:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ resolution }}</blockquote>"
       },
-      "pk" : 131,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1580,12 +1449,10 @@
          "locale" : "cs",
          "plain_text" : "Dobrý den,\r\n\r\nTicket {{ ticket.ticket }} (\"{{ ticket.title }}\") přiřazený VÁM byl uzavřen\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nFronta: {{ queue.title }}\r\nNadpis: {{ ticket.title }}\r\nOtevřený: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZadavatel: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriorita: {{ ticket.get_priority_display }}\r\nStav: {{ ticket.get_status }}\r\nPřiřazeno: Vy\r\nProhlédnout online: {{ ticket.staff_url }} (nutné příhlášení)\r\n\r\nPůvodní popis byl:\r\n\r\n{{ ticket.description }}\r\n\r\nUzavření z důvodu:\r\n\r\n{{ resolution }}"
       },
-      "pk" : 132,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 133,
       "fields" : {
          "locale" : "cs",
          "plain_text" : "Dobrý den,\r\n\r\nnedávno jste nám zadali ticket \"{{ ticket.title }}\". Tímto e-mailem Vám potvrzujeme jeho uzavření.\r\n\r\nPokud si myslíte, že ticket vyžaduje další práci, dejte nám prosím vědět odpovědí na tento e-mail bez změněného předmětu zprávy.\r\n\r\nPokud si přejete nahládnout na ticket on-line, navštivte {{ ticket.ticket_url|safe }}.\r\n\r\nDůvod rozřešení:\r\n\r\n{{ ticket.resolution }}",
@@ -1604,12 +1471,10 @@
          "subject" : "(Vyhroceno)",
          "locale" : "cs",
          "plain_text" : "Dobrý den,\r\n\r\nTicket {{ ticket.ticket }} (\"{{ ticket.title }}\"){% if ticket.assigned_to %}, přiřazený {{ ticket.assigned_to }}{% endif %} byl automaticky vyhrocen.\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nFronta: {{ queue.title }}\r\nNadpis: {{ ticket.title }}\r\nOtevřený: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZadavatel: {{ ticket.submitter_email|default:\"Neznámý\" }}\r\nPriorita: {{ ticket.get_priority_display }}\r\nStav: {{ ticket.get_status }}\r\nPřiřazeno: {{ ticket.get_assigned_to }}\r\nProhlédnout online: {{ ticket.staff_url }} (nutné příhlášení)\r\n\r\nPůvodní popis byl:\r\n\r\n{{ ticket.description }}"
-      },
-      "pk" : 134
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 135,
       "fields" : {
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Dobrý den,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">ticket, který Vám je přiřazen byl automaticky vyhrocen, protože byl otevřen delší dobu, než se čekalo.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Fronta</b>: {{ queue.title }}<br>\r\n<b>Nadpis</b>: {{ ticket.title }}<br>\r\n<b>Otevřeno</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Zadavatel</b>: {{ ticket.submitter_email|default:\"Neznámý\" }}<br>\r\n<b>Priorita</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stav</b>: {{ ticket.get_status }}<br>\r\n<b>Přiřazeno</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>Prohlédnout online</a></b> nebo aktualizovat (nutné přihlášení)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Původní popis:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Prosím podívejte se na ticket a pokuste se ho rozřešit co nejdříve.</p>",
          "subject" : "(Vyhroceno)",
@@ -1628,12 +1493,10 @@
          "subject" : "(Vyhroceno)",
          "html" : "<p style=\"font-family: sans-serif; font-size: 11pt;\">Dobrý den,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">nedávno jste nám zadali ticket \"{{ ticket.title }}\". Tímto e-mailem Vás upozorňujeme na automatické vyhrocení ticketu, protože byl otevřen déle než se očekávalo.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">Budeme se snažit o jeho nejrychlejší vyřešení.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 11pt;\">Pokud si přejete nahládnout na ticket on-line, navštivte <a href=\"{{ ticket.ticket_url|safe }}\">{{ ticket.ticket_url|safe }}</a>.</p>"
       },
-      "pk" : 136,
       "model" : "helpdesk.emailtemplate"
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 137,
       "fields" : {
          "locale" : "cs",
          "plain_text" : "Dobrý den,\r\n\r\ntímto automaticky generovaným e-mailem Vám dáváme na vědomí, že ticket byl založen\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nFronta: {{ queue.title }}\r\nNadpis: {{ ticket.title }}\r\nOtevřeno: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZadavatel: {{ ticket.submitter_email|default:\"Neznámý\" }}\r\nPriorita: {{ ticket.get_priority_display }}\r\nStav: {{ ticket.get_status }}\r\nPřiřazeno: {{ ticket.get_assigned_to }}\r\nProhlédnout on-line: {{ ticket.staff_url }}\r\n\r\nZadání ticketu je:\r\n\r\n{{ ticket.description }}",
@@ -1652,7 +1515,6 @@
          "template_name" : "newticket_submitter",
          "subject" : "(Otevřen)"
       },
-      "pk" : 138,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1664,7 +1526,6 @@
          "locale" : "cs",
          "plain_text" : "Dobrý den,\r\n\r\nticket byl rozřešen\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nFronta: {{ queue.title }}\r\nNadpis: {{ ticket.title }}\r\nOtevřeno: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZadavatel: {{ ticket.submitter_email|default:\"Neznámý\" }}\r\nPriorita: {{ ticket.get_priority_display }}\r\nStav: {{ ticket.get_status }}\r\nPřiřazeno: {{ ticket.get_assigned_to }}\r\nOn-line: {{ ticket.staff_url }} (nutné přihlášení)\r\n\r\nPůvodní popis ticketu:\r\n\r\n{{ ticket.description }}\r\n\r\nRozřešení:\r\n\r\n{{ ticket.resolution }}\r\n\r\nToto rozřešení bylo zasláno e-mailem zadavateli, který řešení ověří a potom jej bude možné uzavřít."
       },
-      "pk" : 139,
       "model" : "helpdesk.emailtemplate"
    },
    {
@@ -1676,12 +1537,10 @@
          "subject" : "(Rozřešeno)",
          "locale" : "cs",
          "plain_text" : "Dobrý den,\r\n\r\nticket přiřazený Vám byl právě rozřešen\r\n\r\nTicket ID: {{ ticket.ticket }}\r\nFronta: {{ queue.title }}\r\nNadpis: {{ ticket.title }}\r\nOtevřeno: {{ ticket.created|date:\"DATETIME_FORMAT\" }}\r\nZadaatel: {{ ticket.submitter_email|default:\"Unknown\" }}\r\nPriorita: {{ ticket.get_priority_display }}\r\nStav: {{ ticket.get_status }}\r\nPřiřazeno: {{ ticket.get_assigned_to }}\r\nOn-line: {{ ticket.staff_url }} požadováno přihlášení)\r\n\r\nPůvodní popis:\r\n\r\n{{ ticket.description }}\r\n\r\nRozřešení:\r\n\r\n{{ ticket.resolution }}\r\n\r\nRozřešení bylo posláno e-mailem zadavateli, který jej potvrdí a potom bude možné ticket zavřít"
-      },
-      "pk" : 140
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
-      "pk" : 141,
       "fields" : {
          "plain_text" : "Dobrý den,\r\n\r\nnedávno jste nám zadali ticket \"{{ ticket.title }}\". Tímto e-mailem bychom Vás rádi informovali o jeho rozřešení.\r\n\r\nK ticketu  {{ ticket.ticket }} bylo zadáno následující rozřešení:\r\n\r\n{{ resolution }}\r\n\r\nProsíme Vás o potvrzení, že toto rozřešení skutečně řeší Vaše potřeby a my můžeme ticket zavřít. Pokud máte jakékoliv další dotazy nebo pokud si myslíte, že řešení není adekvátní, odpovězte na tento e-mail a ponechte nezměněný předmět.\r\n\r\nPro on-line správu prosím navštivte {{ ticket.ticket_url|safe }}",
          "locale" : "cs",
@@ -1700,8 +1559,7 @@
          "template_name" : "updated_cc",
          "subject" : "(Aktualizováno)",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Dobrý den,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">tímto automaticky generovaným e-mailem bychom Vás rádi informovali, že ticket <i>{{ ticket.ticket }}</i> od <i>{{ ticket.submitter_email }}</i> byl aktualizován.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Fronta</b>: {{ queue.title }}<br>\r\n<b>Nadpis</b>: {{ ticket.title }}<br>\r\n<b>Otevřeno</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Zadavatel</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Priorita</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stav</b>: {{ ticket.get_status }}<br>\r\n<b>Přiřazeno</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>On-oline</a></b> pro aktualizci (nutné přihlášení)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Popis:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Přidaný komentář:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: Tahoma, Arial, sans-serif; font-size: 11pt;\">Tato informace{% if private %}ne{% endif %}byla poslána e-mailem zadavateli.</p>"
-      },
-      "pk" : 142
+      }
    },
    {
       "model" : "helpdesk.emailtemplate",
@@ -1712,11 +1570,9 @@
          "subject" : "(Aktualizováno)",
          "template_name" : "updated_owner",
          "html" : "<p style=\"font-family: sans-serif; font-size: 1em;\">Dobrý den,</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">tímto automaticky generovaným e-mailem bychom Vás rádi informovali, že Váš ticket <i>{{ ticket.ticket }}</i> od <i>{{ ticket.submitter_email }}</i> byl aktualizován.</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">\r\n<b>Ticket ID</b>: {{ ticket.ticket }}<br>\r\n<b>Fronta</b>: {{ queue.title }}<br>\r\n<b>Nadpis</b>: {{ ticket.title }}<br>\r\n<b>Otevřeno</b>: {{ ticket.created|date:\"DATETIME_FORMAT\" }}<br>\r\n<b>Zadavatel</b>: {{ ticket.submitter_email|default:\"Unknown\" }}<br>\r\n<b>Priorita</b>: {{ ticket.get_priority_display }}<br>\r\n<b>Stav</b>: {{ ticket.get_status }}<br>\r\n<b>Přiřazeno</b>: {{ ticket.get_assigned_to }}<br>\r\n<b><a href='{{ ticket.staff_url }}'>On-oline</a></b> pro aktualizci (nutné přihlášení)</p>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Popis:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ ticket.description|linebreaksbr }}</blockquote>\r\n\r\n<p style=\"font-family: sans-serif; font-size: 1em;\">Přidaný komentář:</p>\r\n\r\n<blockquote style=\"font-family: sans-serif; font-size: 1em;\">{{ comment }}</blockquote>\r\n\r\n<p style=\"font-family: Tahoma, Arial, sans-serif; font-size: 11pt;\">Tato informace{% if private %}ne{% endif %}byla poslána e-mailem zadavateli.</p>"
-      },
-      "pk" : 143
+      }
    },
    {
-      "pk" : 144,
       "fields" : {
          "locale" : "cs",
          "plain_text" : "Dobrý den,\r\n\r\nnedávno jste nám zadali ticket \"{{ ticket.title }}\". Tímto e-mailem bychom Vás rádi informovali o jeho aktualizaci.\r\n\r\nK ticketu {{ ticket.ticket }} byl přidán následující komentář:\r\n\r\n{{ comment }}\r\n\r\nPokud potřebujete přidat další informace, prosím odpovězte na tento e-mail a ponechte původní předmět. Další možností je navštívit přímo formulář ticketu na adrese {{ ticket.ticket_url|safe }}.",
@@ -1729,7 +1585,6 @@
    },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 145,
         "fields": {
             "template_name": "assigned_cc",
             "subject": "(Asiakaspalvelijan vaihto)",
@@ -1741,7 +1596,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 146,
         "fields": {
             "template_name": "assigned_owner",
             "subject": "(Osoitettu sinulle)",
@@ -1753,7 +1607,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 147,
         "fields": {
             "template_name": "closed_cc",
             "subject": "(Valmistunut)",
@@ -1765,7 +1618,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 148,
         "fields": {
             "template_name": "closed_owner",
             "subject": "(Valmistunut)",
@@ -1777,7 +1629,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 149,
         "fields": {
             "template_name": "closed_submitter",
             "subject": "(Valmistunut)",
@@ -1789,7 +1640,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 150,
         "fields": {
             "template_name": "escalated_cc",
             "subject": "(Eskaloitu)",
@@ -1801,7 +1651,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 151,
         "fields": {
             "template_name": "escalated_owner",
             "subject": "(Eskaloitu)",
@@ -1813,7 +1662,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 152,
         "fields": {
             "template_name": "escalated_submitter",
             "subject": "(Escalated)",
@@ -1825,7 +1673,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 153,
         "fields": {
             "template_name": "newticket_cc",
             "subject": "(Avattu)",
@@ -1837,7 +1684,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 154,
         "fields": {
             "template_name": "newticket_submitter",
             "subject": "(Avattu)",
@@ -1849,7 +1695,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 155,
         "fields": {
             "template_name": "resolved_cc",
             "subject": "(Ratkaistu)",
@@ -1861,7 +1706,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 156,
         "fields": {
             "template_name": "resolved_owner",
             "subject": "(Ratkaistu)",
@@ -1873,7 +1717,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 157,
         "fields": {
             "template_name": "resolved_submitter",
             "subject": "(Ratkaistu)",
@@ -1885,7 +1728,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 158,
         "fields": {
             "template_name": "updated_cc",
             "subject": "(Muokattu)",
@@ -1897,7 +1739,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 159,
         "fields": {
             "template_name": "updated_owner",
             "subject": "(Muokattu)",
@@ -1909,7 +1750,6 @@
     },
     {
         "model": "helpdesk.emailtemplate",
-        "pk": 160,
         "fields": {
             "template_name": "updated_submitter",
             "subject": "(Muokattu)",
@@ -1921,7 +1761,6 @@
     },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 161,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "en",
@@ -1933,7 +1772,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 162,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "en",
@@ -1945,7 +1783,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 163,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "en",
@@ -1957,7 +1794,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 164,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "cs",
@@ -1969,7 +1805,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 165,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "cs",
@@ -1981,7 +1816,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 166,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "cs",
@@ -1993,7 +1827,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 167,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "de",
@@ -2005,7 +1838,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 168,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "de",
@@ -2017,7 +1849,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 169,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "de",
@@ -2029,7 +1860,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 170,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "es",
@@ -2041,7 +1871,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 171,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "es",
@@ -2053,7 +1882,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 172,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "es",
@@ -2065,7 +1893,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 173,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "fi",
@@ -2077,7 +1904,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 174,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "fi",
@@ -2089,7 +1915,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 175,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "fi",
@@ -2101,7 +1926,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 176,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "fr",
@@ -2113,7 +1937,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 177,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "fr",
@@ -2125,7 +1948,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 178,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "fr",
@@ -2137,7 +1959,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 179,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "it",
@@ -2149,7 +1970,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 180,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "it",
@@ -2161,7 +1981,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 181,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "it",
@@ -2173,7 +1992,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 182,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "pl",
@@ -2185,7 +2003,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 183,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "pl",
@@ -2197,7 +2014,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 184,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "pl",
@@ -2209,7 +2025,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 185,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "ru",
@@ -2221,7 +2036,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 186,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "ru",
@@ -2233,7 +2047,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 187,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "ru",
@@ -2245,7 +2058,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 188,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": "zh",
@@ -2257,7 +2069,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 189,
       "fields": {
          "template_name": "reopened_owner",
          "locale": "zh",
@@ -2269,7 +2080,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 190,
       "fields": {
          "template_name": "reopened_cc",
          "locale": "zh",
@@ -2281,7 +2091,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 191,
       "fields": {
          "template_name": "reopened_submitter",
          "locale": null,
@@ -2293,7 +2102,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 192,
       "fields": {
          "template_name": "reopened_owner",
          "locale": null,
@@ -2305,7 +2113,6 @@
    },
    {
       "model": "helpdesk.emailtemplate",
-      "pk": 193,
       "fields": {
          "template_name": "reopened_cc",
          "locale": null,
