@@ -1470,6 +1470,11 @@ class EscalationExclusion(models.Model):
         verbose_name_plural = _("Escalation exclusions")
 
 
+class EmailTemplateManager(models.Manager):
+    def get_by_natural_key(self, template_name, locale):
+        return self.get(template_name__iexact=template_name, locale=locale)
+
+
 class EmailTemplate(models.Model):
     """
     Since these are more likely to be changed than other templates, we store
@@ -1478,6 +1483,8 @@ class EmailTemplate(models.Model):
     This means that an admin can change email templates without having to have
     access to the filesystem.
     """
+
+    objects = EmailTemplateManager()
 
     template_name = models.CharField(
         _("Template Name"),
@@ -1528,6 +1535,9 @@ class EmailTemplate(models.Model):
 
     def __str__(self):
         return f"{self.template_name}"
+
+    def natural_key(self):
+        return self.template_name, self.locale
 
     class Meta:
         ordering = ("template_name", "locale")
