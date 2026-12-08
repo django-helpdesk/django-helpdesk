@@ -3,6 +3,13 @@ Upgrading
 
 Your ``django-helpdesk`` installation can be upgraded to the latest version using the release notes below.
 
+Knowledge base category descriptions are optional
+-------------------------------------------------
+
+Categories can now be created and edited without a description. Existing
+descriptions are preserved. Apply the accompanying migration as part of
+the normal upgrade process.
+
 Follow-up comments in HTML e-mails are escaped
 -----------------------------------------------
 
