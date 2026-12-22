@@ -135,6 +135,12 @@ ALLOWED_FILTER_FIELDS = {
 }
 
 
+DATE_FILTER_LOOKUPS = {
+    "created__gte": "created__date__gte",
+    "created__lte": "created__date__lte",
+}
+
+
 def _validate_filter_keys(filters):
     invalid = set(filters) - ALLOWED_FILTER_FIELDS
     if invalid:
@@ -214,6 +220,13 @@ class __Query__:
         null_filters = self.params.get("filtering_null", {})
         _validate_filter_keys(value_filters)
         _validate_filter_keys(null_filters)
+        # Date filters hold calendar days ("2026-12-31"). Compare them with the
+        # date part of "created", otherwise "to" stops at that day's midnight
+        # and leaves out the tickets created later that day.
+        value_filters = {
+            DATE_FILTER_LOOKUPS.get(key, key): value
+            for key, value in value_filters.items()
+        }
         if null_filters and value_filters:
             # Check if any of the value value_filters are for the same field as the
             # ISNULL filter so that an OR filter can be set up

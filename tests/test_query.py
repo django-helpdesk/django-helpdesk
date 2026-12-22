@@ -249,6 +249,30 @@ class QueryTests(TestCase):
                     )
                     self.assertEqual(response.status_code, 200)
 
+    def test_query_date_range_includes_whole_days(self):
+        self.loginUser()
+        day = timezone.now().replace(hour=15, minute=30)
+        Ticket.objects.filter(pk=self.ticket1.pk).update(created=day)
+        Ticket.objects.filter(pk=self.ticket2.pk).update(
+            created=day + timezone.timedelta(days=1)
+        )
+        date = day.date().isoformat()
+        cases = [
+            ({"created__lte": date}, [self.ticket1.pk]),
+            ({"created__gte": date, "created__lte": date}, [self.ticket1.pk]),
+            ({"created__gte": date}, [self.ticket1.pk, self.ticket2.pk]),
+        ]
+        for filtering, expected in cases:
+            with self.subTest(filtering=filtering):
+                query = query_to_base64({"filtering": filtering, "sorting": "id"})
+                response = self.client.get(
+                    reverse("helpdesk:datatables_ticket_list", args=[query])
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    [row["id"] for row in response.json()["data"]], expected
+                )
+
     def test_query_sorts_datatables_by_last_followup(self):
         self.loginUser()
         FollowUp.objects.create(
