@@ -242,6 +242,15 @@ class StaffTicketListViewTests(TestCase):
         self.assertEqual(params["filtering"]["created__gte"], "2026-01-01")
         self.assertEqual(params["filtering"]["created__lte"], "2026-12-31")
 
+    def test_date_range_alone_is_applied(self):
+        self.client.force_login(self.staff_user)
+
+        for param, key in (("date_from", "created__gte"), ("date_to", "created__lte")):
+            with self.subTest(param=param):
+                response = self.client.get(self.url, {param: "2026-01-01"})
+                filtering = response.context["query_params"]["filtering"]
+                self.assertEqual(filtering[key], "2026-01-01")
+
     def test_default_list_has_no_active_filter_and_no_reset_link(self):
         self.client.force_login(self.staff_user)
 

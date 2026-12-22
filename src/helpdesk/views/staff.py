@@ -1275,6 +1275,8 @@ def ticket_list(request: HttpRequest) -> HttpResponse:
         "sort",
         "sortreverse",
         "kbitem",
+        "date_from",
+        "date_to",
     }
 
     filters_applied = FILTERS.intersection(request.GET)
