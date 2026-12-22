@@ -23,7 +23,7 @@
   <div class="col">
     <label class="form-label" for="id_date_from">{% translate "Date (From)" %}</label>
     <input class="form-control"
-           type="text"
+           type="date"
            name="date_from"
            value="{{ query_params.filtering.created__gte }}"
            id="id_date_from" />
@@ -31,10 +31,9 @@
   <div class="col">
     <label class="form-label" for="id_date_to">{% translate "Date (To)" %}</label>
     <input class="form-control"
-           type="text"
+           type="date"
            name="date_to"
            value="{{ query_params.filtering.created__lte }}"
            id="id_date_to" />
   </div>
-  <div class="form-text">{% translate "Use YYYY-MM-DD date format, eg 2018-01-30" %}</div>
 </div>
