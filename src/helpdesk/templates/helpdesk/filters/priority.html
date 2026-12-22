@@ -5,7 +5,7 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapsePriority"
-          aria-expanded="false"
+          {% if query_params.filtering.priority__in %}aria-expanded="true"{% else %}aria-expanded="false"{% endif %}
           aria-controls="collapsePriority">
     <span>
       {% translate "Priority" %}
@@ -17,7 +17,7 @@
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>
-<div class="collapse my-3" id="collapsePriority">
+<div class="collapse{% if query_params.filtering.priority__in %} show{% endif %} my-3" id="collapsePriority">
   {% for p in priority_choices %}
     <div class="form-check">
       <input class="form-check-input"

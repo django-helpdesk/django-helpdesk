@@ -5,7 +5,7 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseKbitems"
-          aria-expanded="false"
+          {% if query_params.filtering.kbitem__in or query_params.filtering_null.kbitem__isnull %}aria-expanded="true"{% else %}aria-expanded="false"{% endif %}
           aria-controls="collapseKbitems">
     <span>
       {% translate "Knowledge base items" %}
@@ -17,7 +17,9 @@
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>
-<div class="collapse my-3" id="collapseKbitems">
+<div class="collapse{% if query_params.filtering.kbitem__in or query_params.filtering_null.kbitem__isnull %}
+              show{% endif %} my-3"
+     id="collapseKbitems">
   {% with unassigned=-1 %}
     <div class="form-check">
       <input class="form-check-input"

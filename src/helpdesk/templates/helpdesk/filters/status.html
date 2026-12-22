@@ -5,7 +5,7 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseStatus"
-          aria-expanded="true"
+          {% if query_params.filtering.status__in %}aria-expanded="true"{% else %}aria-expanded="false"{% endif %}
           aria-controls="collapseStatus">
     <span>
       {% translate "Status" %}
@@ -17,7 +17,7 @@
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>
-<div class="collapse show my-3" id="collapseStatus">
+<div class="collapse{% if query_params.filtering.status__in %} show{% endif %} my-3" id="collapseStatus">
   <label class="form-label">{% translate "Status" %}</label>
   {% for s in status_choices %}
     <div class="form-check">

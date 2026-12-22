@@ -5,7 +5,7 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseDates"
-          aria-expanded="false"
+          {% if query_params.filtering.created__gte or query_params.filtering.created__lte %}aria-expanded="true"{% else %}aria-expanded="false"{% endif %}
           aria-controls="collapseDates">
     <span>
       {% translate "Dates" %}
@@ -17,7 +17,9 @@
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>
-<div class="collapse row gx-3 my-3" id="collapseDates">
+<div class="collapse{% if query_params.filtering.created__gte or query_params.filtering.created__lte %}
+              show{% endif %} row gx-3 my-3"
+     id="collapseDates">
   <div class="col">
     <label class="form-label" for="id_date_from">{% translate "Date (From)" %}</label>
     <input class="form-control"

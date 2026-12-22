@@ -5,7 +5,7 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseQueue"
-          aria-expanded="false"
+          {% if query_params.filtering.queue__id__in or query_params.filtering_null.queue__id__isnull %}aria-expanded="true"{% else %}aria-expanded="false"{% endif %}
           aria-controls="collapseQueue">
     <span>
       {% translate "Queue" %}
@@ -17,7 +17,9 @@
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>
-<div class="collapse my-3" id="collapseQueue">
+<div class="collapse{% if query_params.filtering.queue__id__in or query_params.filtering_null.queue__id__isnull %}
+              show{% endif %} my-3"
+     id="collapseQueue">
   {% with unassigned=-1 %}
     <div class="form-check">
       <input class="form-check-input"

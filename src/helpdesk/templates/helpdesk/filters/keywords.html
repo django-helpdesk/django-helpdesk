@@ -5,7 +5,7 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseKeywords"
-          aria-expanded="false"
+          {% if query_params.search_string %}aria-expanded="true"{% else %}aria-expanded="false"{% endif %}
           aria-controls="collapseKeywords">
     <span>
       {% translate "Keywords" %}
@@ -17,7 +17,7 @@
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>
-<div class="collapse my-3" id="collapseKeywords">
+<div class="collapse{% if query_params.search_string %} show{% endif %} my-3" id="collapseKeywords">
   <label class="form-label" for="id_query">{% translate "Keywords" %}</label>
   <input class="form-control" type="text" name="q" value="{{ query_params.search_string }}" id="id_query" />
   <div class="form-text">{% translate "Keywords are case-insensitive, and will be looked for pretty much everywhere possible. Prepend with 'queue:' or 'priority:' to search by queue or priority. You can also use the keyword OR to combine multiple searches." %}</div>

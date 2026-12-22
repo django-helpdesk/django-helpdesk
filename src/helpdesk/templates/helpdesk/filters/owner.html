@@ -5,7 +5,7 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseOwner"
-          aria-expanded="false"
+          {% if query_params.filtering.assigned_to__id__in or query_params.filtering_null.assigned_to__id__isnull %}aria-expanded="true"{% else %}aria-expanded="false"{% endif %}
           aria-controls="collapseOwner">
     <span>
       {% translate "Owner" %}
@@ -17,7 +17,9 @@
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>
-<div class="collapse my-3" id="collapseOwner">
+<div class="collapse{% if query_params.filtering.assigned_to__id__in or query_params.filtering_null.assigned_to__id__isnull %}
+              show{% endif %} my-3"
+     id="collapseOwner">
   {% with unassigned=-1 %}
     <div class="form-check">
       <input class="form-check-input"
