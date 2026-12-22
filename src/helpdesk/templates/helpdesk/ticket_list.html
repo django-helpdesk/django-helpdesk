@@ -381,6 +381,14 @@
         serverSide: true,
         initComplete: function() {
           const table = this.api();
+          // Buttons only toggles a CSS class on visible columns: expose the state to assistive technologies.
+          function syncColumnVisibilityState() {
+            table.buttons(".buttons-columnVisibility").nodes().each(function(node) {
+              node.setAttribute("aria-pressed", node.classList.contains("dt-button-active"));
+            });
+          }
+          syncColumnVisibilityState();
+          table.on("column-visibility.dt", syncColumnVisibilityState);
           // DataTables 3 only binds sorting to headers attached during initialization.
           // Include initially hidden columns, also when visibility comes from saved state.
           table.columns().every(function() {
@@ -410,7 +418,13 @@
               extend: "colvis",
               className: "btn bg-body-tertiary border",
               id: "column-visibility",
-              text: "{% translate 'Columns' as columns_label %}{{ columns_label|escapejs }}"
+              // The button sits at the right edge: open the menu towards the left.
+              align: "button-right",
+              text: "{% translate 'Columns' as columns_label %}{{ columns_label|escapejs }}",
+              // The first column holds the bulk selection checkboxes and has no header text.
+              columnText: function(dt, idx, title) {
+                return idx === 0 ? "{% translate 'Selection checkboxes' as selection_label %}{{ selection_label|escapejs }}" : title;
+              }
             }],
 
           },

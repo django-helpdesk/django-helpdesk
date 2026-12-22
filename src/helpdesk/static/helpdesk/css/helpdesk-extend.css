@@ -183,3 +183,32 @@ table .tickettitle {
     transition: none;
   }
 }
+
+/* Column visibility menu: show a check mark on the left of visible columns
+   (the DataTables one sits on the right and gets cut off when the menu
+   overflows the window) and dim hidden columns. The div.….dt-button prefix
+   outranks the DataTables rules and the dark mode color above. */
+div.dt-button-collection .dt-button.buttons-columnVisibility {
+  padding-left: 2.25em;
+  color: var(--bs-secondary-color);
+}
+
+div.dt-button-collection .dt-button.buttons-columnVisibility.dt-button-active {
+  padding-right: 1em;
+  color: var(--bs-body-color);
+}
+
+div.dt-button-collection .dt-button.buttons-columnVisibility.dt-button-active::after {
+  content: none;
+}
+
+div.dt-button-collection .dt-button.buttons-columnVisibility.dt-button-active::before {
+  position: absolute;
+  top: 50%;
+  left: 0.85em;
+  transform: translateY(-50%);
+  font-family: "Font Awesome 7 Free";
+  font-weight: 900;
+  content: "\f00c";
+  color: var(--bs-primary);
+}
