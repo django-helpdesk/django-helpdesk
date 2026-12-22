@@ -157,3 +157,29 @@ table .tickettitle {
 .form-check-input {
   border-width: 1.5px;
 }
+
+/* Collapsible filter sections in the ticket list: show they can be toggled
+   and whether they are currently open. */
+.filter-toggle {
+  --bs-btn-bg: var(--bs-secondary-bg-subtle);
+  --bs-btn-hover-bg: var(--bs-secondary-bg);
+  --bs-btn-active-bg: var(--bs-secondary-bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: start;
+}
+
+.filter-toggle-icon {
+  transition: transform 0.2s ease-in-out;
+}
+
+.filter-toggle[aria-expanded="false"] .filter-toggle-icon {
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-toggle-icon {
+    transition: none;
+  }
+}

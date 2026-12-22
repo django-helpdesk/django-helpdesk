@@ -1,12 +1,15 @@
 {% load static i18n humanize in_list %}
 
 <div class="d-grid">
-  <button class="btn bg-secondary-subtle text-secondary-emphasis"
+  <button class="btn text-secondary-emphasis filter-toggle"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseKbitems"
           aria-expanded="false"
-          aria-controls="collapseKbitems">{% translate "Knowledge base items" %}</button>
+          aria-controls="collapseKbitems">
+    <span>{% translate "Knowledge base items" %}</span>
+    <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
+  </button>
 </div>
 <div class="collapse my-3" id="collapseKbitems">
   {% with unassigned=-1 %}

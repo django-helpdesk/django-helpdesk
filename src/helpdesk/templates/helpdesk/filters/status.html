@@ -1,12 +1,15 @@
 {% load static i18n humanize in_list %}
 
 <div class="d-grid">
-  <button class="btn bg-secondary-subtle text-secondary-emphasis"
+  <button class="btn text-secondary-emphasis filter-toggle"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseStatus"
           aria-expanded="true"
-          aria-controls="collapseStatus">{% translate "Status" %}</button>
+          aria-controls="collapseStatus">
+    <span>{% translate "Status" %}</span>
+    <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
+  </button>
 </div>
 <div class="collapse show my-3" id="collapseStatus">
   <label class="form-label">{% translate "Status" %}</label>

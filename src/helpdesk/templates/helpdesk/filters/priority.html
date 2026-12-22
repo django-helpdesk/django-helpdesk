@@ -1,12 +1,15 @@
 {% load i18n humanize static in_list %}
 
 <div class="d-grid">
-  <button class="btn bg-secondary-subtle text-secondary-emphasis"
+  <button class="btn text-secondary-emphasis filter-toggle"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapsePriority"
           aria-expanded="false"
-          aria-controls="collapsePriority">{% translate "Priority" %}</button>
+          aria-controls="collapsePriority">
+    <span>{% translate "Priority" %}</span>
+    <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
+  </button>
 </div>
 <div class="collapse my-3" id="collapsePriority">
   {% for p in priority_choices %}

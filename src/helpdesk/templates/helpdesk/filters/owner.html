@@ -1,12 +1,15 @@
 {% load static i18n humanize in_list %}
 
 <div class="d-grid">
-  <button class="btn bg-secondary-subtle text-secondary-emphasis"
+  <button class="btn text-secondary-emphasis filter-toggle"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseOwner"
           aria-expanded="false"
-          aria-controls="collapseOwner">{% translate "Owner" %}</button>
+          aria-controls="collapseOwner">
+    <span>{% translate "Owner" %}</span>
+    <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
+  </button>
 </div>
 <div class="collapse my-3" id="collapseOwner">
   {% with unassigned=-1 %}

@@ -1,12 +1,15 @@
 {% load i18n humanize static %}
 
 <div class="d-grid">
-  <button class="btn bg-secondary-subtle text-secondary-emphasis"
+  <button class="btn text-secondary-emphasis filter-toggle"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseSorting"
           aria-expanded="true"
-          aria-controls="collapseSorting">{% translate "Sorting" %}</button>
+          aria-controls="collapseSorting">
+    <span>{% translate "Sorting" %}</span>
+    <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
+  </button>
 </div>
 <div class="collapse show my-3" id="collapseSorting">
   <label id="sort-by" class="form-label" for="id_sort">{% translate "Sorting" %}</label>

@@ -1,12 +1,15 @@
 {% load i18n humanize %}
 
 <div class="d-grid">
-  <button class="btn bg-secondary-subtle text-secondary-emphasis"
+  <button class="btn text-secondary-emphasis filter-toggle"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#collapseDates"
           aria-expanded="false"
-          aria-controls="collapseDates">{% translate "Dates" %}</button>
+          aria-controls="collapseDates">
+    <span>{% translate "Dates" %}</span>
+    <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
+  </button>
 </div>
 <div class="collapse row gx-3 my-3" id="collapseDates">
   <div class="col">
