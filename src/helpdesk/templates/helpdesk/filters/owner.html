@@ -7,7 +7,13 @@
           data-bs-target="#collapseOwner"
           aria-expanded="false"
           aria-controls="collapseOwner">
-    <span>{% translate "Owner" %}</span>
+    <span>
+      {% translate "Owner" %}
+      <span class="badge rounded-pill text-bg-primary ms-2 filter-count" hidden>
+        <span class="filter-count-value"></span>
+        <span class="visually-hidden">{% translate "active filters" %}</span>
+      </span>
+    </span>
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>

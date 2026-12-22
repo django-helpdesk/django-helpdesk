@@ -7,7 +7,13 @@
           data-bs-target="#collapsePriority"
           aria-expanded="false"
           aria-controls="collapsePriority">
-    <span>{% translate "Priority" %}</span>
+    <span>
+      {% translate "Priority" %}
+      <span class="badge rounded-pill text-bg-primary ms-2 filter-count" hidden>
+        <span class="filter-count-value"></span>
+        <span class="visually-hidden">{% translate "active filters" %}</span>
+      </span>
+    </span>
     <i class="fas fa-chevron-down filter-toggle-icon" aria-hidden="true"></i>
   </button>
 </div>
