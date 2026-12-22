@@ -212,3 +212,10 @@ div.dt-button-collection .dt-button.buttons-columnVisibility.dt-button-active::b
   content: "\f00c";
   color: var(--bs-primary);
 }
+
+/* #content-wrapper clips horizontal overflow, so with many visible columns
+   the ticket table (and the pagination laid out next to it) got cut off.
+   Scroll the table itself; the toolbar and paging rows keep the page width. */
+#ticketTable_wrapper .dt-layout-table > div {
+  overflow-x: auto;
+}
