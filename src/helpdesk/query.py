@@ -31,6 +31,40 @@ def query_from_base64(b64data):
     return query
 
 
+FILTER_GROUPS = (
+    ("priority__in", "priority__isnull"),
+    ("queue__id__in", "queue__id__isnull"),
+    ("assigned_to__id__in", "assigned_to__id__isnull"),
+    ("kbitem__in", "kbitem__isnull"),
+)
+
+
+def count_active_filters(query_params, default_statuses):
+    """
+    Counts the filter groups (status, priority, queue, owner, dates, keywords,
+    knowledge base item) that narrow the ticket list beyond the default one.
+    The status group only counts when it differs from ``default_statuses``,
+    so the default list shows no active filter. Sorting is not a filter.
+    """
+    filtering = query_params.get("filtering") or {}
+    filtering_null = query_params.get("filtering_null") or {}
+    count = 0
+
+    statuses = {str(s) for s in filtering.get("status__in") or []}
+    if statuses != {str(s) for s in default_statuses} or filtering_null.get(
+        "status__isnull"
+    ):
+        count += 1
+    for in_key, null_key in FILTER_GROUPS:
+        if filtering.get(in_key) or filtering_null.get(null_key):
+            count += 1
+    if filtering.get("created__gte") or filtering.get("created__lte"):
+        count += 1
+    if query_params.get("search_string"):
+        count += 1
+    return count
+
+
 def get_search_filter_args(search):
     if not search:
         return Q()

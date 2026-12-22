@@ -242,6 +242,52 @@ class StaffTicketListViewTests(TestCase):
         self.assertEqual(params["filtering"]["created__gte"], "2026-01-01")
         self.assertEqual(params["filtering"]["created__lte"], "2026-12-31")
 
+    def test_default_list_has_no_active_filter_and_no_reset_link(self):
+        self.client.force_login(self.staff_user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.context["active_filter_count"], 0)
+        self.assertNotContains(response, "Reset filters")
+
+    def test_active_filter_count_counts_groups_that_differ_from_default(self):
+        self.client.force_login(self.staff_user)
+        cases = [
+            # Same statuses as the default list, in another order.
+            ({"status": ["2", "1"]}, 0),
+            ({"status": ["1"]}, 1),
+            ({"status": ["1", "2"], "queue": [str(self.queue.pk), "-1"]}, 1),
+            ({"status": ["1", "2"], "assigned_to": "-1"}, 1),
+            ({"status": ["1", "2"], "q": "card"}, 1),
+            # Sorting is not a filter.
+            ({"status": ["1", "2"], "sort": "title"}, 0),
+            (
+                {
+                    "status": ["4"],
+                    "priority": ["1", "2"],
+                    "queue": str(self.queue.pk),
+                    "assigned_to": str(self.staff_user.pk),
+                    "kbitem": str(self.kb_item.pk),
+                    "date_from": "2026-01-01",
+                    "date_to": "2026-12-31",
+                    "q": "card",
+                },
+                7,
+            ),
+        ]
+        for params, expected in cases:
+            with self.subTest(params=params):
+                response = self.client.get(self.url, params)
+                self.assertEqual(response.context["active_filter_count"], expected)
+
+    def test_active_filters_show_count_and_reset_link(self):
+        self.client.force_login(self.staff_user)
+
+        response = self.client.get(self.url, {"status": ["1"], "q": "card"})
+
+        self.assertContains(response, "Reset filters")
+        self.assertContains(response, f'href="{self.url}"')
+
     def test_header_search_invalid_ticket_ids_fall_back_to_list(self):
         self.client.force_login(self.staff_user)
 

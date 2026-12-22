@@ -92,7 +92,12 @@ from helpdesk.models import (
     TicketDependency,
     UserSettings,
 )
-from helpdesk.query import get_query_class, query_from_base64, query_to_base64
+from helpdesk.query import (
+    count_active_filters,
+    get_query_class,
+    query_from_base64,
+    query_to_base64,
+)
 from helpdesk.sanitize import preview_csp, sanitize_email_html, sanitizer_available
 from helpdesk.update_ticket import (
     return_ticketccstring_and_show_subscribe,
@@ -1374,6 +1379,9 @@ def ticket_list(request: HttpRequest) -> HttpResponse:
         "from_saved_query": saved_query is not None,
         "saved_query": saved_query,
         "search_message": search_message,
+        "active_filter_count": count_active_filters(
+            query_params, default_query_params["filtering"]["status__in"]
+        ),
         "helpdesk_settings": helpdesk_settings,
     }
 

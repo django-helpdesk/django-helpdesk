@@ -188,14 +188,26 @@
     {% endif %}
   </div>
   {# Filters Offcanvas #}
-  <a class="btn bg-body-tertiary border"
-     id="advanced-filters"
-     data-bs-toggle="offcanvas"
-     href="#offcanvasFilters"
-     role="button"
-     aria-controls="offcanvasFilters">
-    <i class="fa fa-sliders me-2"></i>{% translate "Filters" %}
-  </a>
+  <div class="d-flex align-items-center gap-2" id="advanced-filters">
+    <a class="btn bg-body-tertiary border"
+       data-bs-toggle="offcanvas"
+       href="#offcanvasFilters"
+       role="button"
+       aria-controls="offcanvasFilters">
+      <i class="fa fa-sliders me-2"></i>{% translate "Filters" %}
+      {% if active_filter_count %}
+        <span class="badge rounded-pill text-bg-primary ms-1">
+          {{ active_filter_count }}
+          <span class="visually-hidden">{% translate "active filters" %}</span>
+        </span>
+      {% endif %}
+    </a>
+    {% if active_filter_count %}
+      <a class="link-secondary text-nowrap" href="{% url 'helpdesk:list' %}">
+        <i class="fa fa-rotate-left me-1" aria-hidden="true"></i>{% translate "Reset filters" %}
+      </a>
+    {% endif %}
+  </div>
   <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasFilters" aria-labelledby="offcanvasFiltersLabel">
     <div class="offcanvas-header">
       <h5 class="offcanvas-title" id="offcanvasFiltersLabel">
