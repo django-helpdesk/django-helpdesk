@@ -350,7 +350,7 @@
     }
 
     function htmlEntities(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
 
@@ -433,20 +433,20 @@
             data: "priority",
             render: function(data, type, row, meta) {
               const context = row.priority_badge_class || "secondary";
-              return `<span class="badge text-${context}-emphasis bg-${context}-subtle">${data}</span>`
+              return `<span class="badge text-${context}-emphasis bg-${context}-subtle">${htmlEntities(data)}</span>`
             },
             visible: false,
           }, {
             data: "queue",
             render: function(data, type, row, meta) {
-              return `<span class="badge bg-light-subtle text-light-emphasis border border-light-subtle">${data.title}</span>`
+              return `<span class="badge bg-light-subtle text-light-emphasis border border-light-subtle">${htmlEntities(data.title)}</span>`
             },
             visible: false,
           }, {
             data: "status",
             render: function(data, type, row, meta) {
               const context = row.status_badge_class || "secondary";
-              return `<span class="badge text-${context}-emphasis bg-${context}-subtle text-wrap">${data}</span>`
+              return `<span class="badge text-${context}-emphasis bg-${context}-subtle text-wrap">${htmlEntities(data)}</span>`
             },
           }, {
             data: "created",
@@ -459,14 +459,14 @@
             data: "assigned_to",
             render: function(data, type, row, meta) {
               if (data !== "None") {
-                return `<span class="small text-body-secondary">${data}</span>`
+                return `<span class="small text-body-secondary">${htmlEntities(data)}</span>`
               }
               return "";
             }
           }, {
             data: "submitter",
             render: function(data, type, row, meta) {
-              return `<span class="small text-body-secondary">${data}</span>`
+              return `<span class="small text-body-secondary">${htmlEntities(data)}</span>`
             }
           }, {
             data: "last_followup",
@@ -475,12 +475,14 @@
           {% if helpdesk_settings.HELPDESK_ENABLE_TIME_SPENT_ON_TICKET %}
           {
             data: "time_spent",
+            render: $.fn.dataTable.render.text(),
             "visible": false
           },
           {% endif %}
           {% if helpdesk_settings.HELPDESK_KB_ENABLED %}
           {
-            data: "kbitem"
+            data: "kbitem",
+            render: $.fn.dataTable.render.text()
           },
           {% endif %}
         ],
