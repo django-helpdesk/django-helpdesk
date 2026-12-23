@@ -23,6 +23,19 @@ so existing merge templates and other unrelated templates retain their IDs
 and contents. As before, loading the fixture refreshes the contents of the
 matching default templates.
 
+E-mail template names must now be unique for each locale, ignoring case. A
+blank locale counts as no locale. If your database contains duplicates, the
+migration keeps the oldest template under its name and renames the others by
+appending ``(duplicate <id>)``. Their contents are kept, so you can review them
+in the admin and delete those you do not need.
+
+Knowledge base category descriptions are optional
+-------------------------------------------------
+
+Categories can now be created and edited without a description. Existing
+descriptions are preserved. Apply the accompanying migration as part of
+the normal upgrade process.
+
 Follow-up comments in HTML e-mails are escaped
 -----------------------------------------------
 

@@ -21,12 +21,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chart.js@npm:^4.6.2":
-  version: 4.6.2
-  resolution: "chart.js@npm:4.6.2"
+"chart.js@npm:^4.6.3":
+  version: 4.6.3
+  resolution: "chart.js@npm:4.6.3"
   dependencies:
     "@kurkle/color": "npm:^0.6.6"
-  checksum: 10c0/ec73e734cfaa043c5f4511c77ce3056f624e307be922c0e8919e0be7c8cc636c76049c746f166ecb4dc1b0331b448e0e46e52e76f6bbe6fd55c8942725d5db91
+  checksum: 10c0/b2e533a447c8b52a524da6b04277834297115f621314dee5552f73227e397218723de84bfca721fbb7cf7e7b9f4925b52be0314fe4dd5934ebd4adbad94c0b0f
   languageName: node
   linkType: hard
 
@@ -39,12 +39,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"datatables.net-bs5@npm:^3.1.6":
-  version: 3.1.6
-  resolution: "datatables.net-bs5@npm:3.1.6"
+"datatables.net-bs5@npm:^3.1.8":
+  version: 3.1.8
+  resolution: "datatables.net-bs5@npm:3.1.8"
   dependencies:
-    datatables.net: "npm:3.1.6"
-  checksum: 10c0/184112bd75158cc6cb9e8b5ea708dc3e74bc72ebfb63164d0f09d07bf10208673cf137ae00a9e4e26abc5ee0131cfbda3407335f0a8ce1ae9883db1864ad3179
+    datatables.net: "npm:3.1.8"
+  checksum: 10c0/af355fdfcf59a21a886f056a86493a3f34c0510163e5e15bc575af4d2619830a58ec2036bce87092d4464949f12689ff7040eed8bd063ba03b1150859dda46c6
   languageName: node
   linkType: hard
 
@@ -93,10 +93,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"datatables.net@npm:3.1.6, datatables.net@npm:^3.1.6":
+"datatables.net@npm:3.1.6":
   version: 3.1.6
   resolution: "datatables.net@npm:3.1.6"
   checksum: 10c0/7af16791886d3d4344f51d7202167acf7ebe8c75358f20762861eb6b871ddfdf8dc4557c242944697ff947ec527161b2db6b8f1fc870f2e914891005e507c383
+  languageName: node
+  linkType: hard
+
+"datatables.net@npm:3.1.8, datatables.net@npm:^3.1.8":
+  version: 3.1.8
+  resolution: "datatables.net@npm:3.1.8"
+  checksum: 10c0/1d0cd5a14745f6767b96ab2540e1e46f4425f0c1b38d9a9fcb95fac933ab34dc75cda1528566fd0a22dd5471fbef07a3bfac0e9ce48c69b5fccdf39f29d6075f
   languageName: node
   linkType: hard
 
@@ -105,9 +112,9 @@ __metadata:
   resolution: "django-helpdesk@workspace:."
   dependencies:
     bootstrap: "npm:5.3.9"
-    chart.js: "npm:^4.6.2"
-    datatables.net: "npm:^3.1.6"
-    datatables.net-bs5: "npm:^3.1.6"
+    chart.js: "npm:^4.6.3"
+    datatables.net: "npm:^3.1.8"
+    datatables.net-bs5: "npm:^3.1.8"
     datatables.net-buttons: "npm:^4.1.4"
     datatables.net-buttons-bs5: "npm:^4.1.4"
     datatables.net-buttons-dt: "npm:^4.1.4"

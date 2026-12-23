@@ -207,7 +207,7 @@ class ReopenedNotificationTests(TestCase):
             plain_text="Custom text",
             html="<p>Custom HTML</p>",
         )
-        migration = import_module("helpdesk.migrations.0044_reopened_email_templates")
+        migration = import_module("helpdesk.migrations.0045_reopened_email_templates")
         editor = SimpleNamespace(connection=connection)
 
         migration.add_reopened_templates(apps, editor)

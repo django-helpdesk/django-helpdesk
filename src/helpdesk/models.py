@@ -23,7 +23,8 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import models
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Value
+from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.safestring import SafeString, mark_safe
@@ -1543,6 +1544,17 @@ class EmailTemplate(models.Model):
         ordering = ("template_name", "locale")
         verbose_name = _("e-mail template")
         verbose_name_plural = _("e-mail templates")
+        constraints = (
+            # Lookups ignore case, and databases treat NULL locales as distinct.
+            models.UniqueConstraint(
+                Lower("template_name"),
+                Coalesce("locale", Value("")),
+                name="helpdesk_emailtemplate_natural_key",
+                violation_error_message=_(
+                    "An e-mail template with this name and locale already exists."
+                ),
+            ),
+        )
 
 
 class KBCategory(models.Model):
@@ -1554,7 +1566,7 @@ class KBCategory(models.Model):
     name = models.CharField(_("Name of the category"), max_length=100)
     title = models.CharField(_("Title on knowledgebase page"), max_length=100)
     slug = models.SlugField(_("Slug"))
-    description = models.TextField(_("Description"))
+    description = models.TextField(_("Description"), blank=True)
     queue = models.ForeignKey(
         Queue,
         blank=True,

@@ -3,9 +3,9 @@
   "packageManager": "yarn@4.18.1",
   "dependencies": {
     "bootstrap": "5.3.9",
-    "chart.js": "^4.6.2",
-    "datatables.net": "^3.1.6",
-    "datatables.net-bs5": "^3.1.6",
+    "chart.js": "^4.6.3",
+    "datatables.net": "^3.1.8",
+    "datatables.net-bs5": "^3.1.8",
     "datatables.net-buttons": "^4.1.4",
     "datatables.net-buttons-bs5": "^4.1.4",
     "datatables.net-buttons-dt": "^4.1.4",

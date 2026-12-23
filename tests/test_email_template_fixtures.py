@@ -34,7 +34,7 @@ class EmailTemplateFixtureTests(TestCase):
             html="<p>Custom body</p>",
         )
         existing = list(EmailTemplate.objects.order_by("pk").values())
-        migration = import_module("helpdesk.migrations.0044_reopened_email_templates")
+        migration = import_module("helpdesk.migrations.0045_reopened_email_templates")
         migration.add_reopened_templates(apps, SimpleNamespace(connection=connection))
         return existing
 
