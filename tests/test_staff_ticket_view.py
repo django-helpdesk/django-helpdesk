@@ -69,17 +69,13 @@ class StaffTicketViewTests(TestCase):
         self.assertIsInstance(r.context["customfields_form"], EditTicketCustomFieldForm)
 
     def test_staff_user_can_assign_ticket_to_herself(self):
-        # Arrange: Make staff user log in
-        # prepare take url with a GET param
-
         self.client.force_login(self.staff_user)
-        take_url = f"{self.url}?take"
 
         # Make sure new ticket is not assigned to anyone
         self.assertIsNone(self.ticket.assigned_to)
 
         # Act: staff user want to take the ticket for herself
-        r = self.client.get(take_url, follow=True)
+        r = self.client.post(self.url, {"take": "1"}, follow=True)
 
         # Assert
         self.ticket.refresh_from_db()
@@ -122,7 +118,7 @@ class StaffTicketViewTests(TestCase):
         self.staff_user.email = "staff@example.com"
         self.staff_user.save(update_fields=["email"])
 
-        response = self.client.get(f"{self.url}?subscribe")
+        response = self.client.post(self.url, {"subscribe": "1"})
 
         self.assertRedirects(response, self.url, fetch_redirect_response=False)
         self.assertTrue(
@@ -142,7 +138,7 @@ class StaffTicketViewTests(TestCase):
             args=[self.ticket.pk, followup.pk],
         )
 
-        response = self.client.get(url)
+        response = self.client.post(url)
 
         self.assertRedirects(response, self.url, fetch_redirect_response=False)
         self.assertFalse(FollowUp.objects.filter(pk=followup.pk).exists())
@@ -155,7 +151,7 @@ class StaffTicketViewTests(TestCase):
                 self.ticket.save()
                 self.client.force_login(self.staff_user)
 
-                r = self.client.get(f"{self.url}?close")
+                r = self.client.post(self.url, {"close": ""})
 
                 self.assertRedirects(r, self.url, fetch_redirect_response=False)
                 self.ticket.refresh_from_db()

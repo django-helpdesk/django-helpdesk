@@ -81,7 +81,7 @@
                             <td>{{ ticket.queue }}</td>
                             <td><span title='{{ ticket.created|date:"DATETIME_FORMAT" }}'>{{ ticket.created|naturaltime }}</span></td>
                             <td class="text-center">
-                                <a href='{{ ticket.get_absolute_url }}?take'><button class='btn btn-primary btn-sm'><i class="fas fa-hand-paper"></i>&nbsp;{% translate "Take" %}</button></a>
+                                <form method='post' action='{{ ticket.get_absolute_url }}' class='d-inline'>{% csrf_token %}<button class='btn btn-primary btn-sm' type='submit' name='take'><i class="fas fa-hand-paper"></i>&nbsp;{% translate "Take" %}</button></form>
                                 <a href='{% url 'helpdesk:delete' ticket.id %}?next=dashboard'><button class='btn btn-danger btn-sm'><i class="fas fa-trash"></i>&nbsp;{% translate "Delete" %}</button></a>
                             </td>
                         </tr>
@@ -153,7 +153,7 @@
                                     <td>{{ ticket.queue }}</td>
                                     <td><span title='{{ ticket.created|date:"DATETIME_FORMAT" }}'>{{ ticket.created|naturaltime }}</span></td>
                                     <td class="text-center">
-                                        <a href='{{ ticket.get_absolute_url }}?take'><button class='btn btn-primary btn-sm'><i class="fas fa-hand-paper"></i>&nbsp;{% translate "Take" %}</button></a>
+                                        <form method='post' action='{{ ticket.get_absolute_url }}' class='d-inline'>{% csrf_token %}<button class='btn btn-primary btn-sm' type='submit' name='take'><i class="fas fa-hand-paper"></i>&nbsp;{% translate "Take" %}</button></form>
                                         <a href='{% url 'helpdesk:delete' ticket.id %}?next=dashboard'><button class='btn btn-danger btn-sm'><i class="fas fa-trash"></i>&nbsp;{% translate "Delete" %}</button></a>
                                     </td>
                                 </tr>

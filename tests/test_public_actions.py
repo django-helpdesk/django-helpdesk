@@ -85,13 +85,14 @@ class PublicActionsTestCase(TestCase):
 
         current_followups = ticket.followup_set.all().count()
 
-        response = self.client.get(
-            "{}?ticket={}&email={}&close&key={}".format(
+        response = self.client.post(
+            "{}?ticket={}&email={}&key={}".format(
                 reverse("helpdesk:public_view"),
                 ticket.ticket_for_url,
                 "test.submitter@example.com",
                 ticket.secret_key,
-            )
+            ),
+            {"close": ""},
         )
 
         ticket = Ticket.objects.get(id=self.ticket.id)

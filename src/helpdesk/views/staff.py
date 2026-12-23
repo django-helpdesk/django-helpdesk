@@ -38,7 +38,8 @@ from django.utils import timezone
 from django.utils.html import escape
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
-from django.views.decorators.csrf import requires_csrf_token
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_POST
 from django.views.generic.edit import FormView, UpdateView
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -483,6 +484,7 @@ def followup_edit(request, ticket_id, followup_id):
 
 
 @helpdesk_staff_member_required
+@require_POST
 def followup_delete(request, ticket_id, followup_id):
     """followup delete for superuser"""
 
@@ -490,7 +492,7 @@ def followup_delete(request, ticket_id, followup_id):
     if not request.user.is_superuser:
         return HttpResponseRedirect(reverse("helpdesk:view", args=[ticket.id]))
 
-    followup = get_object_or_404(FollowUp, id=followup_id)
+    followup = get_object_or_404(FollowUp, id=followup_id, ticket=ticket)
     followup.delete()
     return HttpResponseRedirect(reverse("helpdesk:view", args=[ticket.id]))
 
@@ -526,11 +528,13 @@ def view_ticket(request, ticket_id):
         )
         return HttpResponseRedirect(reverse("helpdesk:list"))
 
-    if "take" in request.GET:
+    # Taking, subscribing to and closing a ticket only happen on POST, so a
+    # link or an image URL cannot trigger them.
+    if request.method == "POST" and "take" in request.POST:
         update_ticket(request.user, ticket, owner=request.user.id)
         return return_to_ticket(request.user, ticket)
 
-    if "subscribe" in request.GET:
+    if request.method == "POST" and "subscribe" in request.POST:
         # Allow the user to subscribe him/herself to the ticket whilst viewing
         # it.
         show_subscribe = return_ticketccstring_and_show_subscribe(request.user, ticket)[
@@ -539,9 +543,13 @@ def view_ticket(request, ticket_id):
 
         if show_subscribe:
             subscribe_to_ticket_updates(ticket, request.user.id)
-            return HttpResponseRedirect(reverse("helpdesk:view", args=[ticket.id]))
+        return HttpResponseRedirect(reverse("helpdesk:view", args=[ticket.id]))
 
-    if "close" in request.GET and ticket.status == Ticket.RESOLVED_STATUS:
+    if (
+        request.method == "POST"
+        and "close" in request.POST
+        and ticket.status == Ticket.RESOLVED_STATUS
+    ):
         if not ticket.assigned_to:
             owner = 0
         else:
@@ -556,6 +564,10 @@ def view_ticket(request, ticket_id):
             public=True,
         )
         return return_to_ticket(request.user, ticket)
+
+    if request.method == "POST" and "close" in request.POST:
+        # The ticket is no longer resolved, for instance after a double click.
+        return HttpResponseRedirect(reverse("helpdesk:view", args=[ticket.id]))
 
     extra_context_kwargs = get_form_extra_kwargs(request.user)
     form = TicketForm(
@@ -1580,7 +1592,8 @@ def raw_details(request, type_):
 
 
 @helpdesk_staff_member_required
-@requires_csrf_token
+@require_POST
+@csrf_protect
 def hold_ticket(request, ticket_id, unhold=False):
     ticket = get_object_or_404(Ticket, id=ticket_id)
     ticket_perm_check(request, ticket)
@@ -1613,7 +1626,8 @@ def hold_ticket(request, ticket_id, unhold=False):
 
 
 @helpdesk_staff_member_required
-@requires_csrf_token
+@require_POST
+@csrf_protect
 def unhold_ticket(request, ticket_id):
     return hold_ticket(request, ticket_id, unhold=True)
 
