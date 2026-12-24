@@ -1,4 +1,5 @@
 import logging
+import re
 from email.message import EmailMessage
 from importlib import import_module
 from types import SimpleNamespace
@@ -94,6 +95,57 @@ class ReopenedNotificationTests(TestCase):
         for message in mail.outbox:
             self.assertIn("(Reopened)", message.subject)
             self.assertIn("reopened", message.body)
+
+    def test_reopened_emails_keep_the_details_of_updated_emails(self):
+        self.ticket.description = "It prints blank pages."
+        self.ticket.save()
+
+        for comment in ("", "The printer is still broken."):
+            with self.subTest(comment=comment):
+                self.ticket.status = Ticket.CLOSED_STATUS
+                self.ticket.save()
+                mail.outbox.clear()
+
+                self.reopen(public=True, comment=comment)
+
+                messages = {message.to[0]: message for message in mail.outbox}
+                self.assertEqual(len(messages), 3)
+                for address, message in messages.items():
+                    html = message.alternatives[0].content
+                    for content in (message.body, html):
+                        self.assertEqual(
+                            "The following comment was added" in content, bool(comment)
+                        )
+                        if address == self.ticket.submitter_email:
+                            self.assertIn("keep the subject intact", content)
+                            continue
+                        for detail in (
+                            "Queue",
+                            self.queue.title,
+                            self.ticket.submitter_email,
+                            self.ticket.get_priority_display(),
+                            str(self.ticket.get_status),
+                            self.owner.username,
+                            self.ticket.description,
+                        ):
+                            self.assertIn(detail, content)
+
+    def test_reopened_templates_use_the_same_variables_as_updated_templates(self):
+        for updated in EmailTemplate.objects.filter(
+            template_name__startswith="updated_"
+        ):
+            name = updated.template_name.replace("updated_", "reopened_")
+            reopened = EmailTemplate.objects.get(
+                template_name=name, locale=updated.locale
+            )
+            for field in ("plain_text", "html"):
+                with self.subTest(name=name, locale=updated.locale, field=field):
+                    variables, expected = (
+                        set(re.findall(r"{{.*?}}", getattr(template, field)))
+                        for template in (reopened, updated)
+                    )
+                    self.assertLessEqual(expected | {"{{ comment }}"}, variables)
+                    self.assertIn("{% if comment %}", getattr(reopened, field))
 
     def test_reopen_and_reassign_uses_reopened_subject_for_submitter(self):
         new_owner = get_user_model().objects.create_user(

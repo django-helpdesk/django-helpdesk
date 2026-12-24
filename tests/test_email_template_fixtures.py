@@ -89,6 +89,28 @@ class EmailTemplateFixtureTests(TestCase):
                         ).pk
                     )
 
+    def test_upgrade_and_fixture_create_the_same_reopened_templates(self):
+        def reopened():
+            return list(
+                EmailTemplate.objects.filter(template_name__startswith="reopened_")
+                .order_by("template_name", "locale")
+                .values_list(
+                    "template_name",
+                    "locale",
+                    "subject",
+                    "heading",
+                    "plain_text",
+                    "html",
+                )
+            )
+
+        self.legacy_upgrade()
+        upgraded = reopened()
+        EmailTemplate.objects.all().delete()
+        call_command("loaddata", "emailtemplate.json", verbosity=0)
+
+        self.assertEqual(upgraded, reopened())
+
     def test_fixture_reuses_matching_template_at_a_different_primary_key(self):
         template = EmailTemplate.objects.create(
             pk=9000,

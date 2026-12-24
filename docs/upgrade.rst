@@ -18,6 +18,11 @@ locale-less English fallbacks, without overwriting existing templates with
 those names and locales. The new templates can be customized through the
 admin. Rolling back the migration retains them to preserve customizations.
 
+If you customized the ``updated_*`` templates, or have queues that use a
+locale other than those ten, review or add the matching ``reopened_*``
+templates after upgrading. Otherwise reopen e-mails use the default text, in
+English for those other locales.
+
 Reloading ``emailtemplate.json`` now matches templates by name and locale,
 so existing merge templates and other unrelated templates retain their IDs
 and contents. As before, loading the fixture refreshes the contents of the
