@@ -2,6 +2,15 @@
 
 <div class="card border-0 mb-3">
   <div class="card-body pt-0">
+    {# Targets of the take and subscribe buttons, which sit inside other forms or button groups #}
+    <form id="takeTicketForm" method="post" action="{% url 'helpdesk:view' ticket.id %}" hidden>
+      {% csrf_token %}
+      <input type="hidden" name="take" value="1" />
+    </form>
+    <form id="subscribeTicketForm" method="post" action="{% url 'helpdesk:view' ticket.id %}" hidden>
+      {% csrf_token %}
+      <input type="hidden" name="subscribe" value="1" />
+    </form>
     {# Heading & description #}
     <div class="d-flex">
       <h2>{{ ticket.title }} <span class="badge bg-body-tertiary text-secondary-emphasis border">#{{ ticket.id }}</span> </h2>
@@ -51,12 +60,18 @@
         <h4 class="alert-heading">{% translate "Resolution" %}</h4>
         <p>{{ ticket.get_resolution_markdown|linebreaksbr }}</p>
         <hr />
-        <p class="mb-0">
+        <div class="mb-0">
           {% if "Resolved" == ticket.get_status_display %}
-            <a href="?close"
-               class="alert-link">{% translate "Accept and Close" %}<i class="fa-solid fa-arrow-right ms-2"></i></a>
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <button type="submit"
+                      name="close"
+                      class="btn btn-link alert-link p-0 align-baseline">
+                {% translate "Accept and Close" %}<i class="fa-solid fa-arrow-right ms-2"></i>
+              </button>
+            </form>
           {% endif %}
-        </p>
+        </div>
       </div>
     {% endif %}
     {# Ticket description #}
@@ -110,12 +125,13 @@
                       title="{% translate 'Save ticket assignment' %}">
                 <i class="fas fa-user-check"></i>
               </button>
-              <a class="btn bg-body-tertiary border"
-                 data-bs-toggle="tooltip"
-                 href="?take"
-                 title="{% translate 'Assign this ticket to ' %}{{ request.user.email }}">
+              <button class="btn bg-body-tertiary border"
+                      data-bs-toggle="tooltip"
+                      type="submit"
+                      form="takeTicketForm"
+                      title="{% translate 'Assign this ticket to ' %}{{ request.user.email }}">
                 <i class="fa-regular fa-hand-paper"></i>
-              </a>
+              </button>
             </div>
           </div>
         </form>
@@ -174,12 +190,13 @@
               <i class="fa fa-share"></i>
             </a>
             {% if SHOW_SUBSCRIBE %}
-              <a class="btn bg-body-tertiary border btn-sm"
-                 data-bs-toggle='tooltip'
-                 href='?subscribe'
-                 title='{% translate "Click here to subscribe yourself to this ticket, if you want to receive an e-mail whenever this ticket is updated." %}'>
+              <button class="btn bg-body-tertiary border btn-sm"
+                      data-bs-toggle='tooltip'
+                      type="submit"
+                      form="subscribeTicketForm"
+                      title='{% translate "Click here to subscribe yourself to this ticket, if you want to receive an e-mail whenever this ticket is updated." %}'>
                 <i class="fas fa-rss-square"></i>
-              </a>
+              </button>
             {% endif %}
           {% else %}
             <a class="link-body-emphasis"

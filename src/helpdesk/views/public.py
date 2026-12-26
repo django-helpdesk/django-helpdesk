@@ -235,6 +235,17 @@ class ViewTicket(TemplateView):
         except (ObjectDoesNotExist, ValueError, TypeError):
             raise PermissionDenied()
 
+        if "close" in request.POST:
+            if ticket.status == Ticket.RESOLVED_STATUS:
+                update_ticket(
+                    request.user,
+                    ticket,
+                    public=True,
+                    comment=_("Submitter accepted resolution and closed ticket"),
+                    new_status=Ticket.CLOSED_STATUS,
+                )
+            return HttpResponseRedirect(ticket.ticket_url)
+
         comment = request.POST.get("comment", "")
         status = request.POST.get("new_status")
 
@@ -294,18 +305,6 @@ class ViewTicket(TemplateView):
                 request, _("Invalid ticket ID or e-mail address. Please try again.")
             )
 
-        if "close" in request.GET and ticket.status == Ticket.RESOLVED_STATUS:
-            from helpdesk.update_ticket import update_ticket
-
-            update_ticket(
-                request.user,
-                ticket,
-                public=True,
-                comment=_("Submitter accepted resolution and closed ticket"),
-                new_status=Ticket.CLOSED_STATUS,
-            )
-            return HttpResponseRedirect(ticket.ticket_url)
-
         followups = (
             ticket.followup_set.public_followups()
             .select_related("user")
@@ -332,11 +331,10 @@ class ViewTicket(TemplateView):
 
     def get_next_url(self, ticket_id):
         redirect_url = ""
-        if is_helpdesk_staff(self.request.user):
-            redirect_url = reverse("helpdesk:view", args=[ticket_id])
-            if "close" in self.request.GET:
-                redirect_url += "?close"
-        elif helpdesk_settings.HELPDESK_NAVIGATION_ENABLED:
+        if (
+            is_helpdesk_staff(self.request.user)
+            or helpdesk_settings.HELPDESK_NAVIGATION_ENABLED
+        ):
             redirect_url = reverse("helpdesk:view", args=[ticket_id])
         return redirect_url
 

@@ -272,3 +272,20 @@ class QueryTests(TestCase):
                 self.assertEqual(
                     [row["id"] for row in resp_json["data"]], expected_order
                 )
+
+    def test_timeline_headline_is_escaped(self):
+        self.loginUser()
+        ticket = Ticket.objects.create(
+            title='<b id="injected">x</b>', queue=self.queue, description="lol"
+        )
+        FollowUp.objects.create(ticket=ticket, title="E-Mail from <i>sender</i>")
+        query = query_to_base64({})
+        response = self.client.get(
+            reverse("helpdesk:timeline_ticket_list", args=[query])
+        )
+        headlines = [e["text"]["headline"] for e in response.json()["events"]]
+        self.assertIn(
+            "&lt;b id=&quot;injected&quot;&gt;x&lt;/b&gt; - "
+            "E-Mail from &lt;i&gt;sender&lt;/i&gt;",
+            headlines,
+        )

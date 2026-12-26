@@ -23,7 +23,7 @@ class HoldTicketTests(TestCase):
         self.client.force_login(self.staff)
 
     def test_hold_ticket_records_change(self):
-        response = self.client.get(reverse("helpdesk:hold", args=[self.ticket.pk]))
+        response = self.client.post(reverse("helpdesk:hold", args=[self.ticket.pk]))
 
         self.assertRedirects(response, self.ticket.get_absolute_url())
         self.ticket.refresh_from_db()
@@ -42,7 +42,7 @@ class HoldTicketTests(TestCase):
         self.ticket.on_hold = True
         self.ticket.save()
 
-        response = self.client.get(reverse("helpdesk:unhold", args=[self.ticket.pk]))
+        response = self.client.post(reverse("helpdesk:unhold", args=[self.ticket.pk]))
 
         self.assertRedirects(response, self.ticket.get_absolute_url())
         self.ticket.refresh_from_db()

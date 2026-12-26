@@ -50,11 +50,14 @@
               {% endif %}
               {% if followup|can_delete_followup:request.user %}
                 <li>
-                  <a href="{% url 'helpdesk:followup_delete' ticket.id followup.id %}"
-                     class="dropdown-item link-danger text-sm">
-                    <i class="fa-regular fa-trash-can me-1"></i>
-                    {% translate "Delete" %}
-                  </a>
+                  <form method="post"
+                        action="{% url 'helpdesk:followup_delete' ticket.id followup.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item link-danger text-sm">
+                      <i class="fa-regular fa-trash-can me-1"></i>
+                      {% translate "Delete" %}
+                    </button>
+                  </form>
                 </li>
               {% endif %}
             </ul>

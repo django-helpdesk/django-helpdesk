@@ -298,7 +298,7 @@ class __Query__:
                 event = {
                     "start_date": self.mk_timeline_date(followup.date),
                     "text": {
-                        "headline": ticket.title + " - " + followup.title,
+                        "headline": escape(ticket.title + " - " + followup.title),
                         "text": (
                             (
                                 escape(followup.comment)

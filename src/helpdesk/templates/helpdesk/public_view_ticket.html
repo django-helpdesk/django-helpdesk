@@ -16,12 +16,18 @@
       <h4 class="alert-heading">{% translate "Resolution" %}</h4>
       <p>{{ ticket.get_resolution_markdown|linebreaksbr }}</p>
       <hr />
-      <p class="mb-0">
+      <div class="mb-0">
         {% if "Resolved" == ticket.get_status_display %}
-          <a href="{{ ticket.ticket_url }}&close=yes"
-             class="alert-link">{% translate "Accept and Close" %}<i class="fa-solid fa-arrow-right ms-2"></i></a>
+          <form method="post" action="{{ ticket.ticket_url }}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit"
+                    name="close"
+                    class="btn btn-link alert-link p-0 align-baseline">
+              {% translate "Accept and Close" %}<i class="fa-solid fa-arrow-right ms-2"></i>
+            </button>
+          </form>
         {% endif %}
-      </p>
+      </div>
     </div>
   {% endif %}
   {# Ticket details #}
