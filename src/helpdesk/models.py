@@ -23,7 +23,8 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import models
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Value
+from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.safestring import SafeString, mark_safe
@@ -1470,6 +1471,11 @@ class EscalationExclusion(models.Model):
         verbose_name_plural = _("Escalation exclusions")
 
 
+class EmailTemplateManager(models.Manager):
+    def get_by_natural_key(self, template_name, locale):
+        return self.get(template_name__iexact=template_name, locale=locale)
+
+
 class EmailTemplate(models.Model):
     """
     Since these are more likely to be changed than other templates, we store
@@ -1478,6 +1484,8 @@ class EmailTemplate(models.Model):
     This means that an admin can change email templates without having to have
     access to the filesystem.
     """
+
+    objects = EmailTemplateManager()
 
     template_name = models.CharField(
         _("Template Name"),
@@ -1529,10 +1537,24 @@ class EmailTemplate(models.Model):
     def __str__(self):
         return f"{self.template_name}"
 
+    def natural_key(self):
+        return self.template_name, self.locale
+
     class Meta:
         ordering = ("template_name", "locale")
         verbose_name = _("e-mail template")
         verbose_name_plural = _("e-mail templates")
+        constraints = (
+            # Lookups ignore case, and databases treat NULL locales as distinct.
+            models.UniqueConstraint(
+                Lower("template_name"),
+                Coalesce("locale", Value("")),
+                name="helpdesk_emailtemplate_natural_key",
+                violation_error_message=_(
+                    "An e-mail template with this name and locale already exists."
+                ),
+            ),
+        )
 
 
 class KBCategory(models.Model):
