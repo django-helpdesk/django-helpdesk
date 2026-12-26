@@ -3,6 +3,37 @@ Upgrading
 
 Your ``django-helpdesk`` installation can be upgraded to the latest version using the release notes below.
 
+Reopened tickets have dedicated notification templates
+------------------------------------------------------
+
+Public updates that reopen a ticket now notify the submitter even without a
+comment. Ticket updates and inbound e-mail replies that reopen a ticket use
+``reopened_submitter``, ``reopened_owner`` and ``reopened_cc`` templates.
+Later replies to an already reopened ticket use the normal update templates.
+Existing notification preferences and ``HELPDESK_EMAIL_REOPEN_STATUSES`` still
+apply.
+
+The migration adds templates for the existing ten e-mail languages and
+locale-less English fallbacks, without overwriting existing templates with
+those names and locales. The new templates can be customized through the
+admin. Rolling back the migration retains them to preserve customizations.
+
+If you customized the ``updated_*`` templates, or have queues that use a
+locale other than those ten, review or add the matching ``reopened_*``
+templates after upgrading. Otherwise reopen e-mails use the default text, in
+English for those other locales.
+
+Reloading ``emailtemplate.json`` now matches templates by name and locale,
+so existing merge templates and other unrelated templates retain their IDs
+and contents. As before, loading the fixture refreshes the contents of the
+matching default templates.
+
+E-mail template names must now be unique for each locale, ignoring case. A
+blank locale counts as no locale. If your database contains duplicates, the
+migration keeps the oldest template under its name and renames the others by
+appending ``(duplicate <id>)``. Their contents are kept, so you can review them
+in the admin and delete those you do not need.
+
 Knowledge base category descriptions are optional
 -------------------------------------------------
 

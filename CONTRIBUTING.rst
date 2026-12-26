@@ -282,7 +282,7 @@ command line client.
 The default e-mail templates are not part of the Transifex project. They live
 in ``src/helpdesk/fixtures/emailtemplate.json``, with one entry per template
 and locale. To add a language, open a pull request that adds a translated copy
-of the 16 ``en`` entries with your ``locale`` code.
+of the 19 ``en`` entries with your ``locale`` code.
 
 
 Licensing

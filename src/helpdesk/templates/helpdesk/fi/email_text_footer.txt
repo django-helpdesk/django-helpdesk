@@ -1,0 +1,6 @@
+Ystävällisin terveisin,
+
+{{ queue.title }}{% if queue.email_address %}
+{{ queue.email_address }}{% endif %}
+
+Tämä sähköposti lähetettiin sinulle tukipalvelumme käyttäjänä tietosuojakäytäntömme mukaisesti. Ilmoita meille, jos uskot saaneesi tämän sähköpostin vahingossa.
