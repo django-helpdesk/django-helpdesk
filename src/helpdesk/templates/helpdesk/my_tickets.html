@@ -47,6 +47,10 @@
   <script>
 
     window.addEventListener('load', function() {
+      // Ticket data comes from submitters: display it as text, never as HTML.
+      const escapeHtml = $.fn.dataTable.util.escapeHtml;
+      const textRenderer = $.fn.dataTable.render.text();
+
       const table = $('#ticketsTable').DataTable({
         language: window.helpdeskDataTablesLanguage,
         paging: true,
@@ -55,13 +59,19 @@
         columns: [{
           data: 'title',
           render: function(data, type, row) {
-            const safeTitle = $('<div>').html(data).html();
-            return `<a href='{% url "helpdesk:public_view" %}?ticket=${row.id}&email=${row.submitter}&key=${row.secret_key}'>${safeTitle}</a>`;
+            const params = new URLSearchParams({
+              ticket: row.id,
+              email: row.submitter,
+              key: row.secret_key,
+            });
+            return `<a href="{% url 'helpdesk:public_view' %}?${escapeHtml(params.toString())}">${escapeHtml(data)}</a>`;
           }
         }, {
-          data: 'queue.title'
+          data: 'queue.title',
+          render: textRenderer
         }, {
-          data: 'status'
+          data: 'status',
+          render: textRenderer
         }, {
           data: 'created',
           render: buildDateRenderer('relative')
