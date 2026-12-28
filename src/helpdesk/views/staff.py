@@ -39,7 +39,7 @@ from django.utils.html import escape
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 from django.views.generic.edit import FormView, UpdateView
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -344,22 +344,22 @@ def ticket_perm_check(request, ticket):
 
 
 @helpdesk_staff_member_required
+@require_http_methods(["GET", "HEAD", "POST"])
 def delete_ticket(request, ticket_id):
     ticket = get_object_or_404(Ticket, id=ticket_id)
     ticket_perm_check(request, ticket)
 
-    if request.method == "GET":
-        return render(
-            request,
-            "helpdesk/delete_ticket.html",
-            {"ticket": ticket, "next": request.GET.get("next", "home")},
-        )
-    else:
+    if request.method == "POST":
         ticket.delete()
         redirect_to = "helpdesk:home"
         if request.POST.get("next") == "dashboard":
             redirect_to = "helpdesk:dashboard"
         return HttpResponseRedirect(reverse(redirect_to))
+    return render(
+        request,
+        "helpdesk/delete_ticket.html",
+        {"ticket": ticket, "next": request.GET.get("next", "home")},
+    )
 
 
 @helpdesk_staff_member_required

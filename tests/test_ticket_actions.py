@@ -97,6 +97,22 @@ class TicketActionsTestCase(TestCase):
         with self.assertRaises(Ticket.DoesNotExist):
             Ticket.objects.get(pk=ticket_id)
 
+    def test_only_post_deletes_a_ticket(self):
+        self.loginUser()
+        ticket = Ticket.objects.create(**self.ticket_data)
+        url = reverse("helpdesk:delete", kwargs={"ticket_id": ticket.id})
+        for method, status in (
+            ("get", 200),
+            ("head", 200),
+            ("options", 405),
+            ("put", 405),
+            ("delete", 405),
+        ):
+            with self.subTest(method=method):
+                response = getattr(self.client, method)(url)
+                self.assertEqual(response.status_code, status)
+                self.assertTrue(Ticket.objects.filter(pk=ticket.pk).exists())
+
     def test_update_ticket_staff(self):
         """Tests whether staff can update ticket details"""
 
