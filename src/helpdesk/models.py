@@ -27,6 +27,7 @@ from django.db.models import QuerySet, Value
 from django.db.models.functions import Coalesce, Lower
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.html import linebreaks
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
@@ -55,32 +56,47 @@ class EscapeHtml(Extension):
         md.inlinePatterns.deregister("html")
 
 
+# Rendering markdown takes quadratic time on some inputs, so a text over these
+# limits is shown as plain text. The cost is a number of markers multiplied by
+# the length of the text they are searched in.
+MARKDOWN_MAX_LENGTH = 100_000
+MARKDOWN_MAX_COST = 2_000_000
+
+
+def markdown_is_too_expensive(text):
+    if len(text) > MARKDOWN_MAX_LENGTH:
+        return True
+
+    lines = text.splitlines()
+    # Fences are matched against the whole text.
+    fences = sum(line.lstrip().startswith(("```", "~~~")) for line in lines)
+    cost = fences * len(text)
+    # Inline markers are matched within their paragraph. A line break is also
+    # one, about a hundred times cheaper than the others.
+    length = markers = 0
+    for line in [*lines, ""]:
+        if line.strip():
+            length += len(line) + 1
+            markers += 0.01 + sum(line.count(marker) for marker in "[`\\")
+        else:
+            cost += markers * length
+            length = markers = 0
+    return cost > MARKDOWN_MAX_COST
+
+
 def get_markdown(text):
     """
-    This algorithm will check for illegal schemes used in markdown clickable links
-    and remove the scheme. It does an iterative retry until no replacements done to
-    account for embedded schemes in the replacement text.
-    It will then do markdown processing to ensure safe markdown and return the safe string.
+    Render markdown to safe HTML. Raw HTML is escaped, and links and images keep
+    their URL only if it is relative or uses one of ALLOWED_URL_SCHEMES.
+
+    A text that would take too long to render is returned as escaped plain text.
     """
     if not text:
         return ""
 
-    # Search for markdown that creates a clickable link and remove the undesirable ones
-    pattern = re.compile(r"(\[[\s\S]*?\])\(([\w]*?):([\s\S]*?)\)", flags=re.MULTILINE)
-    rerun_scheme_check = (
-        True  # Used to decide if a re-check should be done after last pass
-    )
-    while rerun_scheme_check:
-        has_illegal_scheme = False
-        for m in re.finditer(pattern, text):
-            # check if scheme is allowed
-            if m.group(2).lower() in helpdesk_settings.ALLOWED_URL_SCHEMES:
-                # Considered safe so don't change it.
-                continue
-            # Remove the scheme and leave the rest
-            text = text.replace(m.group(0), f"{m.group(1)}({m.group(3)})")
-            has_illegal_scheme = True
-        rerun_scheme_check = has_illegal_scheme
+    if markdown_is_too_expensive(text):
+        return linebreaks(text, autoescape=True)
+
     rendered = markdown(
         text,
         extensions=[
@@ -89,7 +105,6 @@ def get_markdown(text):
             "markdown.extensions.fenced_code",
         ],
     )
-    # The loop above only covers inline links; the output check covers all.
     return mark_safe(sanitize_markdown_html(rendered))
 
 
