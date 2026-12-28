@@ -107,10 +107,6 @@ from helpdesk.views.permissions import MustBeStaffMixin
 from ..lib import format_time_spent
 from ..templated_email import send_templated_mail
 
-if helpdesk_settings.HELPDESK_KB_ENABLED:
-    pass
-
-
 DATE_RE: re.Pattern = re.compile(
     r"(?P<month>\d{1,2})/(?P<day>\d{1,2})/(?P<year>\d{4})$"
 )
