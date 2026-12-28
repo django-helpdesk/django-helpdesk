@@ -23,6 +23,7 @@ from helpdesk.serializers import (
     UserSerializer,
 )
 from helpdesk.user import HelpdeskUser
+from helpdesk.views.permissions import StaffViewProtectorPermission
 
 
 def restrict_relation(serializer, field_name, queryset):
@@ -97,7 +98,7 @@ class TicketViewSet(viewsets.ModelViewSet):
     queryset = Ticket.objects.all()
     serializer_class = TicketSerializer
     pagination_class = ConservativePagination
-    permission_classes: ClassVar[list] = [IsAdminUser]
+    permission_classes: ClassVar[list] = [IsAdminUser, StaffViewProtectorPermission]
 
     def get_queryset(self):
         tickets = HelpdeskUser(self.request.user).accessible_tickets()
@@ -147,7 +148,7 @@ class FollowUpViewSet(viewsets.ModelViewSet):
     queryset = FollowUp.objects.all()
     serializer_class = FollowUpSerializer
     pagination_class = ConservativePagination
-    permission_classes: ClassVar[list] = [IsAdminUser]
+    permission_classes: ClassVar[list] = [IsAdminUser, StaffViewProtectorPermission]
 
     def get_queryset(self):
         return FollowUp.objects.filter(
@@ -180,7 +181,7 @@ class FollowUpAttachmentViewSet(viewsets.ModelViewSet):
     queryset = FollowUpAttachment.objects.all()
     serializer_class = FollowUpAttachmentSerializer
     pagination_class = ConservativePagination
-    permission_classes: ClassVar[list] = [IsAdminUser]
+    permission_classes: ClassVar[list] = [IsAdminUser, StaffViewProtectorPermission]
 
     def accessible_followups(self):
         return FollowUp.objects.filter(
@@ -220,11 +221,15 @@ class CreateUserView(CreateModelMixin, GenericViewSet):
 
     `DjangoModelPermissions` adds that check. It derives the permission from
     the queryset's model, so a project substituting its own AUTH_USER_MODEL is
-    covered without naming `auth.add_user` here. Both classes are required:
+    covered without naming `auth.add_user` here. Both checks are required:
     the model permission alone would open the endpoint to any account holding
     it, staff or not.
     """
 
     queryset = get_user_model().objects.all()
     serializer_class = UserSerializer
-    permission_classes: ClassVar[list] = [IsAdminUser, DjangoModelPermissions]
+    permission_classes: ClassVar[list] = [
+        IsAdminUser,
+        StaffViewProtectorPermission,
+        DjangoModelPermissions,
+    ]

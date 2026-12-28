@@ -65,6 +65,17 @@ longer shows as ``O&#x27;Brien &amp; Sons``. If your own code or an API client
 displays ``FollowUp.comment`` as HTML, make sure it escapes it, as it already
 had to for the text staff type.
 
+HELPDESK_STAFF_VIEW_PROTECTOR applies to the REST API
+-----------------------------------------------------
+
+The staff endpoints of the REST API (tickets, follow-ups, attachments and user
+creation) now run ``HELPDESK_STAFF_VIEW_PROTECTOR`` like the other staff views,
+and answer ``403`` when it returns a redirect. This includes clients that
+authenticate with a token. If your function requires something these clients
+cannot provide, such as a two-factor session, let them through explicitly, for
+example based on ``request.path`` and the account they use. Nothing changes if
+you do not define this setting.
+
 Attachments can only be changed by the author of the follow-up
 ----------------------------------------------------------------
 

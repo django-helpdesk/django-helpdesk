@@ -56,6 +56,8 @@ These settings can be used to change who can access the helpdesk.
 
    It runs on every staff and superuser view, after the user has passed the staff (or superuser) check, so it only sees users who would otherwise get the view. Use it to add a requirement on top of being staff, such as two-factor authentication.
 
+   It also runs on the staff endpoints of the REST API, whatever the authentication method. There, returning a redirect results in a ``403`` response. ``request.user`` is the user authenticated by the API, which may lack attributes that your middleware adds to session users, so check that your function handles token clients.
+
 .. setting:: HELPDESK_REDIRECT_TO_LOGIN_BY_DEFAULT
 
    *Default:* ``False``

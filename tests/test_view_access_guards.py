@@ -6,11 +6,12 @@ by protect_view. Staff and superuser views also apply
 HELPDESK_STAFF_VIEW_PROTECTOR once the user has passed those checks.
 """
 
+from base64 import b64encode
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser, Permission
-from django.http import HttpResponseRedirect
+from django.http import HttpRequest, HttpResponseRedirect
 from django.test import TestCase
 from django.urls import reverse
 
@@ -104,6 +105,38 @@ class StaffViewProtectorTests(TestCase):
             with self.subTest(view=name):
                 self.assertProtected(reverse(name))
 
+    def test_staff_api_is_refused_when_protector_denies_access(self):
+        self.client.force_login(self.staff)
+        for name in ("tickets", "followups", "followups-attachments"):
+            with self.subTest(endpoint=name):
+                response = self.client.get(f"/api/{name}/")
+                self.assertEqual(response.status_code, 403)
+
+        response = self.client.post(
+            "/api/users/", {"username": "new", "password": "Str0ng-passphrase"}
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(get_user_model().objects.filter(username="new").exists())
+
+    def test_staff_api_works_when_protector_grants_access(self):
+        self.protector.return_value = None
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get("/api/tickets/").status_code, 200)
+
+    def test_protector_sees_the_user_authenticated_by_the_api(self):
+        self.staff.set_password("pass")
+        self.staff.save()
+        credentials = b64encode(b"agent:pass").decode()
+
+        response = self.client.get(
+            "/api/tickets/", headers={"authorization": f"Basic {credentials}"}
+        )
+
+        self.assertEqual(response.status_code, 403)
+        (request,) = self.protector.call_args.args
+        self.assertIsInstance(request, HttpRequest)
+        self.assertEqual(request.user, self.staff)
+
     def test_view_does_not_run_when_protector_denies_access(self):
         queue = Queue.objects.create(title="Queue", slug="queue")
         ticket = Ticket.objects.create(title="Ticket", queue=queue, description="d")
@@ -125,6 +158,7 @@ class StaffViewProtectorTests(TestCase):
         for name, status in (
             ("helpdesk:list", 302),
             ("helpdesk:user_settings", 403),
+            ("helpdesk:ticket-list", 403),
         ):
             with self.subTest(view=name):
                 response = self.client.get(reverse(name))

@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from rest_framework.permissions import BasePermission
 
 from helpdesk import settings as helpdesk_settings
 from helpdesk.decorators import is_helpdesk_staff
@@ -11,6 +12,17 @@ class StaffViewProtectorMixin:
         if auth_redirect := helpdesk_settings.HELPDESK_STAFF_VIEW_PROTECTOR(request):
             return auth_redirect
         return super().dispatch(request, *args, **kwargs)
+
+
+class StaffViewProtectorPermission(BasePermission):
+    """Deny API access when HELPDESK_STAFF_VIEW_PROTECTOR returns a redirect.
+
+    List it after the staff check, so the protector only sees users who passed
+    it. The protector receives the Django request, as it does for other views.
+    """
+
+    def has_permission(self, request, view):
+        return not helpdesk_settings.HELPDESK_STAFF_VIEW_PROTECTOR(request._request)
 
 
 class MustBeStaffMixin(
