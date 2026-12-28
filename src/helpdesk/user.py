@@ -135,6 +135,17 @@ class HelpdeskUser:
             return True
         return followup.user is not None and self.user == followup.user
 
+    def can_change_attachments(self, followup):
+        """Whether this user may add, change or delete attachments of ``followup``.
+
+        Reserved to the author of the follow-up and to superusers. A follow-up
+        with no author, such as a public submission or an incoming e-mail,
+        leaves superusers only.
+        """
+        return self.user.is_superuser or (
+            followup.user_id is not None and followup.user_id == self.user.pk
+        )
+
     def can_access_ticket(self, ticket):
         """Check to see if the user has permission to access
         a ticket. If not then deny access."""

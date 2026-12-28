@@ -194,8 +194,20 @@ class FollowUpAttachmentViewSet(viewsets.ModelViewSet):
 
     def get_serializer(self, *args, **kwargs):
         serializer = super().get_serializer(*args, **kwargs)
-        restrict_relation(serializer, "followup", self.accessible_followups())
+        # Stops an attachment being added to, or moved onto, a follow-up whose
+        # attachments the user may not change.
+        followups = self.accessible_followups()
+        if not self.request.user.is_superuser:
+            followups = followups.filter(user=self.request.user)
+        restrict_relation(serializer, "followup", followups)
         return serializer
+
+    def check_object_permissions(self, request, obj):
+        super().check_object_permissions(request, obj)
+        if request.method not in SAFE_METHODS and not HelpdeskUser(
+            request.user
+        ).can_change_attachments(obj.followup):
+            self.permission_denied(request)
 
 
 class CreateUserView(CreateModelMixin, GenericViewSet):

@@ -65,6 +65,16 @@ longer shows as ``O&#x27;Brien &amp; Sons``. If your own code or an API client
 displays ``FollowUp.comment`` as HTML, make sure it escapes it, as it already
 had to for the text staff type.
 
+Attachments can only be changed by the author of the follow-up
+----------------------------------------------------------------
+
+Adding an attachment to an existing follow-up, changing it or deleting it is now
+reserved to the author of that follow-up and to superusers, in
+``/api/followups-attachments/`` and on the ticket page. Staff members can still
+read every attachment of the tickets they can access. If an API client manages
+attachments on follow-ups written by other users or received by e-mail, it needs
+a superuser account.
+
 Staff reports respect per-queue permissions
 -------------------------------------------
 

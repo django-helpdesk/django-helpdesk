@@ -2231,6 +2231,8 @@ def attachment_del(request, ticket_id, attachment_id):
     attachment = get_object_or_404(
         FollowUpAttachment, id=attachment_id, followup__ticket=ticket
     )
+    if not HelpdeskUser(request.user).can_change_attachments(attachment.followup):
+        raise PermissionDenied()
     if request.method == "POST":
         attachment.delete()
         return HttpResponseRedirect(reverse("helpdesk:view", args=[ticket_id]))
