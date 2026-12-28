@@ -43,6 +43,12 @@ class HelpdeskUser:
                     categories.append(cat)
         return categories
 
+    def accessible_kb_items(self):
+        """Knowledge base items, enabled or not, in a category the user can access."""
+        return KBItem.objects.filter(
+            category__in=self.get_allowed_kb_categories()
+        ).select_related("category")
+
     def get_assigned_kb_items(self):
         kbitems = []
         if helpdesk_settings.HELPDESK_KB_ENABLED:

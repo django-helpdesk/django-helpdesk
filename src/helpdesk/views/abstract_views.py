@@ -1,4 +1,5 @@
 from helpdesk.models import CustomField, KBItem, Queue
+from helpdesk.user import huser_from_request
 
 
 class AbstractCreateTicketMixin:
@@ -37,7 +38,10 @@ class AbstractCreateTicketMixin:
         )
         if kbitem:
             try:
-                kwargs["kbcategory"] = KBItem.objects.get(pk=int(kbitem)).category
+                category = KBItem.objects.get(pk=int(kbitem)).category
             except (ValueError, KBItem.DoesNotExist):
-                pass
+                return kwargs
+            # The form offers every item of the category by title.
+            if huser_from_request(self.request).can_access_kbcategory(category):
+                kwargs["kbcategory"] = category
         return kwargs

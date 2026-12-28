@@ -108,7 +108,7 @@ from ..lib import format_time_spent
 from ..templated_email import send_templated_mail
 
 if helpdesk_settings.HELPDESK_KB_ENABLED:
-    from helpdesk.models import KBItem
+    pass
 
 
 DATE_RE: re.Pattern = re.compile(
@@ -883,7 +883,9 @@ def mass_update(request):
         action = "set_kbitem"
     if action.startswith("kbitem_"):
         parts = action.split("_")
-        kbitem = KBItem.objects.get(id=parts[1])
+        kbitem = get_object_or_404(
+            HelpdeskUser(request.user).accessible_kb_items(), id=parts[1]
+        )
         action = "set_kbitem"
     elif action == "take":
         user = request.user
@@ -1366,8 +1368,8 @@ def ticket_list(request: HttpRequest) -> HttpResponse:
     kbitems = []
 
     if helpdesk_settings.HELPDESK_KB_ENABLED:
-        kbitem_choices = [(item.pk, str(item)) for item in KBItem.objects.all()]
-        kbitems = KBItem.objects.all()
+        kbitems = huser.accessible_kb_items()
+        kbitem_choices = [(item.pk, str(item)) for item in kbitems]
 
     ctx = {
         "query": q,

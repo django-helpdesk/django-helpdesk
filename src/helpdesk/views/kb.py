@@ -95,7 +95,9 @@ def vote(request: HttpRequest, item_id: int, vote: str) -> HttpResponse:
     """
 
     voter = request.user
-    item = get_object_or_404(KBItem, pk=item_id)
+    item = get_object_or_404(KBItem, pk=item_id, enabled=True)
+    if not user.huser_from_request(request).can_access_kbcategory(item.category):
+        raise Http404
     has_upvoted = item.voted_by.contains(voter)
     has_downvoted = item.downvoted_by.contains(voter)
 
