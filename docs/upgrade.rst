@@ -3,6 +3,16 @@ Upgrading
 
 Your ``django-helpdesk`` installation can be upgraded to the latest version using the release notes below.
 
+Comments are no longer Django templates
+----------------------------------------
+
+Variables such as ``{{ ticket.title }}`` or ``{{ queue.title }}`` still work in
+the comments and pre-set replies of staff members, but filters no longer do: an
+expression such as ``{{ ticket.title|upper }}`` now appears as typed. Check your
+pre-set replies for filters before upgrading.
+
+Comments posted by submitters are stored as typed, variables included.
+
 Reopened tickets have dedicated notification templates
 ------------------------------------------------------
 

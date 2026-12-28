@@ -2,6 +2,8 @@ import re
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.template import Context
+from django.template.base import render_value_in_context
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -22,6 +24,43 @@ User = get_user_model()
 
 # Match #42 style ticket references but skip HTML like &#39;
 TICKET_REF_RE = re.compile(r"(?:[^&]|\b|^)#(\d+)\b")
+
+# Match {{ ticket.title }} or {{ ticket.queue.title }}, without filters
+COMMENT_VARIABLE_RE = re.compile(r"\{\{\s*((?:ticket|queue)(?:\.\w+){1,2})\s*\}\}")
+
+# Characters that the variables of a single comment may add in total
+COMMENT_VARIABLES_MAX_LENGTH = 1_000_000
+
+
+def expand_comment_variables(comment, ticket):
+    """
+    Replace the ticket and queue variables of a comment with their value.
+
+    The comment is not a Django template: filters, tags and any other
+    expression are left as typed. Unknown fields are replaced with nothing.
+    """
+    if "{{" not in comment:
+        return comment
+
+    variables = safe_template_context(ticket)
+    display_context = Context(autoescape=False)
+    remaining = COMMENT_VARIABLES_MAX_LENGTH
+
+    def expand(match):
+        nonlocal remaining
+        value = variables
+        for name in match.group(1).split("."):
+            if not isinstance(value, dict) or name not in value:
+                return ""
+            value = value[name]
+        # Formats dates and numbers as a template would
+        rendered = render_value_in_context(value, display_context)
+        if len(rendered) > remaining:
+            return match.group(0)
+        remaining -= len(rendered)
+        return rendered
+
+    return COMMENT_VARIABLE_RE.sub(expand, comment)
 
 
 def create_ticket_backlinks(source_ticket, followup, user=None):
@@ -296,9 +335,6 @@ def update_ticket(
     message_id=None,
     customfields_form=None,
 ):
-    # We need to allow the 'ticket' and 'queue' contexts to be applied to the
-    # comment.
-    context = safe_template_context(ticket)
     if title is None:
         title = ticket.title
     if priority == -1:
@@ -310,23 +346,9 @@ def update_ticket(
     if new_checklists is None:
         new_checklists = {}
 
-    from django.template import engines
-
-    template_func = engines["django"].from_string
-    # this prevents system from trying to render any template tags
-    # broken into two stages to prevent changes from first replace being themselves
-    # changed by the second replace due to conflicting syntax
-    comment = comment.replace("{%", "X-HELPDESK-COMMENT-VERBATIM").replace(
-        "%}", "X-HELPDESK-COMMENT-ENDVERBATIM"
-    )
-    comment = comment.replace(
-        "X-HELPDESK-COMMENT-VERBATIM", "{% verbatim %}{%"
-    ).replace("X-HELPDESK-COMMENT-ENDVERBATIM", "%}{% endverbatim %}")
-    # render the neutralized template; unescaped, as the comment is stored as
-    # plain text and escaped (or sanitised) wherever it is displayed
-    comment = template_func(
-        "{% autoescape off %}" + comment + "{% endautoescape %}"
-    ).render(context)
+    # Only staff comments may embed ticket and queue fields.
+    if is_helpdesk_staff(user):
+        comment = expand_comment_variables(comment, ticket)
 
     if owner == -1 and ticket.assigned_to:
         owner = ticket.assigned_to.id
