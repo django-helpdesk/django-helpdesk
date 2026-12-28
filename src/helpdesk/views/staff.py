@@ -244,6 +244,12 @@ def dashboard(request):
     if helpdesk_settings.HELPDESK_TEAMS_MODE_ENABLED:
         unassigned_tickets = unassigned_tickets.filter(kbitem__isnull=True)
         kbitems = huser.get_assigned_kb_items()
+        for item in kbitems:
+            # Shadows the model method, so the template only lists the tickets
+            # this user can open.
+            item.unassigned_tickets = item.unassigned_tickets().filter(
+                huser.accessible_tickets_q()
+            )
 
     # all tickets, reported by current user
     all_tickets_reported_by_current_user = Ticket.objects.none()

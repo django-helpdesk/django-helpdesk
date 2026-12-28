@@ -134,6 +134,27 @@ class PrivateKBAccessTests(TestCase):
                 self.assertContains(response, self.public_item.title)
                 self.assertEqual(SECRET in response.content.decode(), offered)
 
+    def test_dashboard_lists_team_tickets_of_accessible_queues_only(self):
+        for title, queue in (
+            ("Reachable ticket", self.queue),
+            ("Hidden ticket", self.private_item.category.queue),
+        ):
+            Ticket.objects.create(title=title, queue=queue, kbitem=self.public_item)
+        team = mock.Mock()
+        team.is_member.return_value = True
+
+        with mock.patch.object(
+            helpdesk_settings, "HELPDESK_KBITEM_TEAM_GETTER", return_value=team
+        ):
+            for user, offered in ((self.outsider, False), (self.insider, True)):
+                with self.subTest(user=user.username):
+                    self.client.force_login(user)
+                    response = self.client.get(reverse("helpdesk:dashboard"))
+                    self.assertContains(response, "Reachable ticket")
+                    self.assertEqual(
+                        "Hidden ticket" in response.content.decode(), offered
+                    )
+
     def test_bulk_update_cannot_link_a_private_item(self):
         self.client.force_login(self.outsider)
         self.assertEqual(self.set_kbitem(self.private_item).status_code, 404)
