@@ -138,3 +138,23 @@ class AttachmentPermissionTests(TestCase):
                 response = self.client.post(self.delete_url(attachment))
                 self.assertEqual(response.status_code, 302)
                 self.assertFalse(self.exists(attachment))
+
+    def test_ticket_page_offers_deletion_to_those_allowed(self):
+        orphan = self.create_attachment(self.create_followup(None))
+        page = reverse("helpdesk:view", args=[self.ticket.pk])
+        # Users who may delete the attachment of the author, then the one of a
+        # follow-up without author. Each is listed in the ticket details and in
+        # the follow-ups.
+        cases = [
+            (self.author, 2, 0),
+            (self.colleague, 0, 0),
+            (self.superuser, 2, 2),
+        ]
+        for user, own_links, orphan_links in cases:
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                response = self.client.get(page)
+                self.assertContains(
+                    response, self.delete_url(self.attachment), own_links
+                )
+                self.assertContains(response, self.delete_url(orphan), orphan_links)

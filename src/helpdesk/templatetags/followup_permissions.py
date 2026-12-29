@@ -28,3 +28,9 @@ def can_delete_followup(followup, user):
         helpdesk_settings.HELPDESK_SHOW_DELETE_BUTTON_SUPERUSER_FOLLOW_UP
         and user.is_superuser
     )
+
+
+@register.filter(name="can_change_attachments")
+def can_change_attachments(followup, user):
+    """Whether ``user`` may change or delete the attachments of ``followup``."""
+    return HelpdeskUser(user).can_change_attachments(followup)
