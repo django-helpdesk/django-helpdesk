@@ -101,7 +101,7 @@
             <li>
               <a href="{{ attachment.file.url }}" target="_blank">{{ attachment.filename }}</a>
               <small class="text-body-secondary">({{ attachment.mime_type }}, {{ attachment.size|filesizeformat }})</small>
-              {% if followup.user and request.user == followup.user %}
+              {% if request.user.is_superuser or followup.user and request.user == followup.user %}
                 <a href="{% url 'helpdesk:attachment_del' ticket.id attachment.id %}" class="text-body-secondary">
                   <i class="fa-regular fa-trash-can fa-sm ms-2"></i>
                 </a>
