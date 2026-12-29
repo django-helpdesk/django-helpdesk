@@ -262,7 +262,11 @@ class PublicTicketListingSerializer(BaseTicketSerializer):
         return obj.submitter_email
 
     def get_kbitem(self, obj):
-        return obj.kbitem.title if obj.kbitem else ""
+        """Title of the linked item, empty when the user cannot access it."""
+        user = HelpdeskUser(self.context["request"].user)
+        if obj.kbitem and user.can_access_kbcategory(obj.kbitem.category):
+            return obj.kbitem.title
+        return ""
 
 
 class TicketSerializer(BaseTicketSerializer):

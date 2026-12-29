@@ -138,7 +138,8 @@ class EditTicketForm(CustomFieldMixin, forms.ModelForm):
         Add any custom fields that are defined to the form
 
         The queue can be changed to one the user may create tickets in, or
-        left as it is. Without a user, only the current queue is offered.
+        left as it is. Likewise, the knowledge base item can be changed to one
+        the user can access. Without a user, only the current values are offered.
         """
         super().__init__(*args, **kwargs)
 
@@ -173,6 +174,14 @@ class EditTicketForm(CustomFieldMixin, forms.ModelForm):
             if queues.count() == 1:
                 self.fields["queue"].initial = queues.first().pk
                 self.fields["queue"].widget = forms.HiddenInput()
+
+        if "kbitem" in self.fields:
+            allowed = Q(pk=self.instance.kbitem_id)
+            if user is not None:
+                categories = HelpdeskUser(user).get_allowed_kb_categories()
+                allowed |= Q(category__in=categories)
+            kbitems = self.fields["kbitem"].queryset
+            self.fields["kbitem"].queryset = kbitems.filter(allowed)
 
         for field in CustomField.objects.all():
             initial_value = None

@@ -165,3 +165,59 @@ class PrivateKBAccessTests(TestCase):
         self.assertEqual(self.set_kbitem(self.private_item).status_code, 302)
         self.ticket.refresh_from_db()
         self.assertEqual(self.ticket.kbitem, self.private_item)
+
+    def edit_ticket(self, item):
+        return self.client.post(
+            reverse("helpdesk:edit", args=[self.ticket.pk]),
+            {
+                "queue": self.queue.pk,
+                "title": "Edited",
+                "priority": 3,
+                "kbitem": item.pk,
+            },
+        )
+
+    def test_edit_form_offers_private_items_to_allowed_staff_only(self):
+        url = reverse("helpdesk:edit", args=[self.ticket.pk])
+        for user, offered in ((self.outsider, False), (self.insider, True)):
+            with self.subTest(user=user.username):
+                self.client.force_login(user)
+                response = self.client.get(url)
+                self.assertContains(response, self.public_item.title)
+                self.assertEqual(SECRET in response.content.decode(), offered)
+
+    def test_edit_form_cannot_link_a_private_item(self):
+        self.client.force_login(self.outsider)
+        response = self.edit_ticket(self.private_item)
+        self.assertIn("kbitem", response.context["form"].errors)
+        self.ticket.refresh_from_db()
+        self.assertIsNone(self.ticket.kbitem)
+
+        self.client.force_login(self.insider)
+        self.assertEqual(self.edit_ticket(self.private_item).status_code, 302)
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.kbitem, self.private_item)
+
+    def test_edit_form_keeps_the_linked_private_item(self):
+        Ticket.objects.filter(pk=self.ticket.pk).update(kbitem=self.private_item)
+        self.client.force_login(self.outsider)
+        self.assertEqual(self.edit_ticket(self.private_item).status_code, 302)
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.title, "Edited")
+        self.assertEqual(self.ticket.kbitem, self.private_item)
+
+    def test_user_tickets_api_names_accessible_items_only(self):
+        for user, item, expected in (
+            (self.customer, self.private_item, ""),
+            (self.customer, self.public_item, self.public_item.title),
+            (self.insider, self.private_item, SECRET),
+        ):
+            with self.subTest(user=user.username, item=item.title):
+                user.email = "submitter@example.com"
+                user.save()
+                Ticket.objects.filter(pk=self.ticket.pk).update(
+                    submitter_email=user.email, kbitem=item
+                )
+                self.client.force_login(user)
+                results = self.client.get("/api/user_tickets/").json()["results"]
+                self.assertEqual([t["kbitem"] for t in results], [expected])
