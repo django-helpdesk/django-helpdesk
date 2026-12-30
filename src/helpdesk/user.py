@@ -127,13 +127,13 @@ class HelpdeskUser:
 
         A follow-up with no author was not written by a staff member -- it was
         received by e-mail, submitted from the public form or raised by the
-        helpdesk itself -- and editing those is not offered to anyone.
+        helpdesk itself -- and only a superuser may edit those.
         """
         if not helpdesk_settings.HELPDESK_SHOW_EDIT_BUTTON_FOLLOW_UP:
             return False
-        if not followup.user:
-            return False
-        return self.user == followup.user or self.user.is_superuser
+        if self.user.is_superuser:
+            return True
+        return followup.user is not None and self.user == followup.user
 
     def can_access_ticket(self, ticket):
         """Check to see if the user has permission to access
