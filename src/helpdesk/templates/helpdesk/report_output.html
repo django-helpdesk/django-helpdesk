@@ -239,13 +239,13 @@
             {% for row in data %}
               <tr>
                 {% for cell in row %}
-                  <td class="text-body-secondary">{{ cell }}</td>
+                  <td class="text-body-secondary">{{ cell|default_if_none:"–" }}</td>
                 {% endfor %}
               </tr>
             {% endfor %}
             <tr>
               {% for cell in total_data %}
-                <td class="text-body-secondary text-uppercase fw-medium">{{ cell }}</td>
+                <td class="text-body-secondary text-uppercase fw-medium">{{ cell|default_if_none:"–" }}</td>
               {% endfor %}
             </tr>
           </tbody>
