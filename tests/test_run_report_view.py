@@ -1,11 +1,12 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 
 from django.test import TestCase
 from django.urls import resolve, reverse
 
-from helpdesk.models import Queue, SavedSearch, Ticket
+from helpdesk.models import FollowUp, Queue, SavedSearch, Ticket
 from helpdesk.query import query_to_base64
+from helpdesk.views.staff import calc_basic_ticket_stats
 
 from .helpers import get_staff_user
 
@@ -100,8 +101,6 @@ class RunReportViewTests(TestCase):
                 self.assertEqual(response.context["charttype"], expected_charttype)
 
     def test_days_until_closed_report_calculates_average(self):
-        from datetime import timedelta
-
         created = datetime(2026, 3, 10, tzinfo=UTC)
         tickets = [
             self.open_ticket,
@@ -123,7 +122,7 @@ class RunReportViewTests(TestCase):
         self.assertEqual(response.status_code, HTTPStatus.OK)
         self.assertEqual(response.context["headings"][1:], ["2026-3"])
         self.assertEqual(response.context["data"], [["Accounts", 3.0]])
-        self.assertEqual(response.context["total_data"], ["Total", "3.0"])
+        self.assertEqual(response.context["total_data"], ["Average", "3.0"])
 
 
 class RunReportSavedQueryTests(TestCase):
@@ -203,3 +202,87 @@ class RunReportSavedQueryTests(TestCase):
         r = self.client.get(reverse("helpdesk:run_report", args=["queuestatus"]))
 
         self.assertEqual(self._rows(r), ["Accounts", "Support"])
+
+
+class DaysUntilClosedReportTests(TestCase):
+    CREATED = datetime(2026, 3, 10, tzinfo=UTC)
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_staff_user()
+        cls.accounts = Queue.objects.create(title="Accounts", slug="accounts")
+        cls.support = Queue.objects.create(title="Support", slug="support")
+
+    def _ticket(
+        self, queue, closed_after=(), modified_after=0, status=Ticket.CLOSED_STATUS
+    ):
+        ticket = Ticket.objects.create(title="Ticket", queue=queue)
+        for days in closed_after:
+            FollowUp.objects.create(
+                ticket=ticket,
+                date=self.CREATED + timedelta(days=days),
+                new_status=Ticket.CLOSED_STATUS,
+            )
+        Ticket.objects.filter(pk=ticket.pk).update(
+            status=status,
+            created=self.CREATED,
+            modified=self.CREATED + timedelta(days=modified_after),
+        )
+        return ticket
+
+    def _report(self):
+        self.client.force_login(self.user)
+        return self.client.get(
+            reverse("helpdesk:run_report", args=["daysuntilticketclosedbymonth"])
+        ).context
+
+    def test_activity_after_closing_is_ignored(self):
+        self._ticket(self.accounts, closed_after=[3], modified_after=50)
+
+        self.assertEqual(self._report()["data"], [["Accounts", 3.0]])
+
+    def test_last_closing_counts_for_a_reopened_ticket(self):
+        self._ticket(self.accounts, closed_after=[3, 8], modified_after=50)
+
+        self.assertEqual(self._report()["data"], [["Accounts", 8.0]])
+
+    def test_last_modification_is_used_without_a_recorded_closing(self):
+        self._ticket(self.accounts, modified_after=5)
+
+        self.assertEqual(self._report()["data"], [["Accounts", 5.0]])
+
+    def test_tickets_that_are_not_closed_are_left_out(self):
+        self._ticket(self.accounts, closed_after=[2])
+        self._ticket(
+            self.accounts,
+            closed_after=[4],
+            modified_after=90,
+            status=Ticket.REOPENED_STATUS,
+        )
+        self._ticket(self.support, modified_after=90, status=Ticket.OPEN_STATUS)
+
+        self.assertEqual(self._report()["data"], [["Accounts", 2.0]])
+
+    def test_tickets_closed_the_same_day_take_zero_days(self):
+        self._ticket(self.accounts, closed_after=[0])
+        self._ticket(self.accounts, closed_after=[0])
+
+        self.assertEqual(self._report()["data"], [["Accounts", 0.0]])
+
+    def test_last_row_averages_over_all_tickets(self):
+        self._ticket(self.accounts, closed_after=[10])
+        for _ in range(3):
+            self._ticket(self.support, closed_after=[2])
+
+        context = self._report()
+
+        self.assertEqual(context["total_data"], ["Average", "4.0"])
+        self.assertEqual(context["chart_data"]["y_label"], "Days")
+
+    def test_index_statistics_use_the_closing_date(self):
+        self._ticket(self.accounts, closed_after=[3], modified_after=50)
+        self._ticket(self.accounts, modified_after=5)
+
+        stats = calc_basic_ticket_stats(Ticket.objects.all())
+
+        self.assertEqual(stats["average_nbr_days_until_ticket_closed"], 4)
