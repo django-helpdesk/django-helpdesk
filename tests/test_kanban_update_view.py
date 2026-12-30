@@ -50,6 +50,28 @@ class KanbanUpdateTicketTests(TestCase):
         self.ticket.refresh_from_db()
         self.assertEqual(self.ticket.status, Ticket.CLOSED_STATUS)
 
+    def test_status_change_is_recorded_as_a_private_followup(self):
+        self.client.post(
+            self.url,
+            json.dumps({"status": Ticket.CLOSED_STATUS}),
+            content_type="application/json",
+        )
+
+        followup = self.ticket.followup_set.get()
+        self.assertEqual(followup.new_status, Ticket.CLOSED_STATUS)
+        self.assertEqual(followup.user, self.user)
+        self.assertFalse(followup.public)
+
+    def test_unchanged_status_is_not_recorded(self):
+        response = self.client.post(
+            self.url,
+            json.dumps({"status": self.ticket.status}),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(self.ticket.followup_set.exists())
+
     def test_invalid_payloads_do_not_change_ticket(self):
         original_status = self.ticket.status
 

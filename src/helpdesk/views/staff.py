@@ -28,6 +28,7 @@ from django.core.exceptions import (
 )
 from django.core.handlers.wsgi import WSGIRequest
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db import transaction
 from django.db.models import Case, F, OuterRef, Q, Subquery, When
 from django.db.models.functions import Coalesce
 from django.forms import HiddenInput, TextInput, inlineformset_factory
@@ -2706,6 +2707,17 @@ def kanban_update_ticket(request, ticket_id):
     valid_statuses = [s for s, _ in Ticket.STATUS_CHOICES]
     if new_status not in valid_statuses:
         return JsonResponse({"error": "Invalid status"}, status=400)
-    ticket.status = new_status
-    ticket.save(update_fields=["status", "modified"])
+    if new_status != ticket.status:
+        ticket.status = new_status
+        with transaction.atomic():
+            ticket.save(update_fields=["status", "modified"])
+            ticket.followup_set.create(
+                date=timezone.now(),
+                title=_("Status changed to %(status)s on the Kanban board")
+                % {"status": ticket.get_status_display()},
+                public=False,
+                user=request.user,
+                new_status=new_status,
+                email_recipients=[],
+            )
     return JsonResponse({"status": "ok", "new_status": new_status})

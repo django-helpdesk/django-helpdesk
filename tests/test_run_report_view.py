@@ -251,6 +251,20 @@ class DaysUntilClosedReportTests(TestCase):
 
         self.assertEqual(self._report()["data"], [["Accounts", 8.0]])
 
+    def test_closing_on_the_kanban_board_counts_for_a_reopened_ticket(self):
+        ticket = self._ticket(
+            self.accounts, closed_after=[3], status=Ticket.REOPENED_STATUS
+        )
+        self.client.force_login(self.user)
+        self.client.post(
+            reverse("helpdesk:kanban_update", args=[ticket.pk]),
+            {"status": Ticket.CLOSED_STATUS},
+            content_type="application/json",
+        )
+        expected = float((timezone.now() - self.CREATED).days)
+
+        self.assertEqual(self._report()["data"][0][-1], expected)
+
     def test_last_modification_is_used_without_a_recorded_closing(self):
         self._ticket(self.accounts, modified_after=5)
 
