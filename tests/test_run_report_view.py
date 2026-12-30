@@ -1,3 +1,4 @@
+import csv
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from unittest import mock
@@ -578,3 +579,119 @@ class ReportDateRangeTests(TestCase):
         self.assertContains(r, 'href="?count=followups&amp;period=year"')
         self.assertContains(r, 'name="period" value="30d"', count=1)
         self.assertContains(r, 'name="count" value="followups"', count=2)
+
+
+class ReportCsvTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_staff_user()
+        cls.accounts = Queue.objects.create(title="Comptabilité, Paris", slug="a")
+        cls.support = Queue.objects.create(title="Support", slug="support")
+        for queue, month in (
+            (cls.accounts, 1),
+            (cls.accounts, 2),
+            (cls.support, 2),
+        ):
+            ticket = Ticket.objects.create(title="Ticket", queue=queue)
+            FollowUp.objects.create(
+                ticket=ticket,
+                user=cls.user,
+                comment="Hello",
+                date=datetime(2026, 3, 1, tzinfo=UTC),
+            )
+            Ticket.objects.filter(pk=ticket.pk).update(
+                created=datetime(2026, month, 15, tzinfo=UTC)
+            )
+
+    def _get(self, report="queuemonth", **params):
+        self.client.force_login(self.user)
+        return self.client.get(
+            reverse("helpdesk:run_report", args=[report]), {"format": "csv", **params}
+        )
+
+    def _rows(self, response):
+        return list(csv.reader(response.content.decode("utf-8-sig").splitlines()))
+
+    def test_csv_holds_the_report_table(self):
+        r = self._get()
+
+        self.assertEqual(r["Content-Type"], "text/csv; charset=utf-8")
+        self.assertEqual(
+            r["Content-Disposition"],
+            f'attachment; filename="queuemonth-{timezone.localdate()}.csv"',
+        )
+        self.assertTrue(r.content.startswith(b"\xef\xbb\xbf"))
+        self.assertEqual(
+            self._rows(r),
+            [
+                ["Queue", "2026-1", "2026-2"],
+                ["Comptabilité, Paris", "1", "1"],
+                ["Support", "0", "1"],
+                ["Total", "1", "2"],
+            ],
+        )
+
+    def test_csv_uses_the_current_filters(self):
+        saved = SavedSearch.objects.create(
+            user=self.user,
+            title="Support only",
+            query=query_to_base64({"filtering": {"queue__id__in": [self.support.pk]}}),
+        )
+
+        by_date = self._get(date_from="2026-02-01")
+        by_query = self._get(saved_query=saved.pk)
+        followups = self._get(count="followups")
+
+        self.assertEqual(self._rows(by_date)[-1], ["Total", "2"])
+        self.assertEqual(
+            self._rows(by_query),
+            [["Queue", "2026-2"], ["Support", "1"], ["Total", "1"]],
+        )
+        self.assertEqual(self._rows(followups)[0], ["Queue", "2026-3"])
+        self.assertIn("queuemonth-followups-", followups["Content-Disposition"])
+
+    def test_every_report_can_be_downloaded(self):
+        Ticket.objects.update(status=Ticket.CLOSED_STATUS)
+
+        for report in (
+            "userpriority",
+            "userqueue",
+            "userstatus",
+            "usermonth",
+            "queuepriority",
+            "queuestatus",
+            "queuemonth",
+            "daysuntilticketclosedbymonth",
+        ):
+            with self.subTest(report=report):
+                rows = self._rows(self._get(report))
+
+                self.assertGreater(len(rows), 2)
+                self.assertEqual({len(row) for row in rows}, {len(rows[0])})
+
+    def test_formulas_are_escaped(self):
+        Queue.objects.filter(pk=self.support.pk).update(title="=1+1")
+
+        names = [row[0] for row in self._rows(self._get())]
+
+        self.assertIn("'=1+1", names)
+        self.assertNotIn("=1+1", names)
+
+    def test_invalid_range_shows_the_page_instead_of_a_file(self):
+        r = self._get(date_from="yesterday")
+
+        self.assertRedirects(
+            r, reverse("helpdesk:run_report", args=["queuemonth"]) + "?"
+        )
+
+    def test_anonymous_user_cannot_download(self):
+        url = reverse("helpdesk:run_report", args=["queuemonth"]) + "?format=csv"
+
+        self.assertEqual(self.client.get(url).status_code, HTTPStatus.FOUND)
+
+    def test_page_links_to_the_csv_with_the_current_filters(self):
+        r = self._get(format="", count="followups")
+
+        self.assertContains(r, "format=csv")
+        self.assertContains(r, "count=followups")
+        self.assertEqual(r["Content-Type"], "text/html; charset=utf-8")

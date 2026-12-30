@@ -9,6 +9,7 @@ views/staff.py - The bulk of the application - provides most business logic and
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from collections import defaultdict
@@ -1718,6 +1719,24 @@ def followups_with_comment(tickets):
     )
 
 
+def escape_spreadsheet_formula(value):
+    if isinstance(value, str) and value.startswith(("=", "+", "-", "@", "\t", "\r")):
+        return f"'{value}"
+    return value
+
+
+def csv_response(filename, rows):
+    response = HttpResponse(
+        content_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+    response.write("\ufeff")
+    writer = csv.writer(response)
+    for row in rows:
+        writer.writerow([escape_spreadsheet_formula(cell) for cell in row])
+    return response
+
+
 def filter_by_local_dates(queryset, field, date_from, date_to):
     if date_from:
         start = timezone.make_aware(datetime.combine(date_from, time.min))
@@ -1822,7 +1841,7 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             for error in errors:
                 messages.error(request, error)
         params = request.GET.copy()
-        for name in date_range_form.fields:
+        for name in [*date_range_form.fields, "format"]:
             params.pop(name, None)
         return HttpResponseRedirect(f"{request.path}?{params.urlencode()}")
 
@@ -1986,6 +2005,12 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             _("Number of follow-ups") if count_followups else _("Number of tickets")
         )
     total_data = [total_label] + [str(totals.get(hdr, 0)) for hdr in possible_options]
+
+    if request.GET.get("format") == "csv":
+        name = f"{report}-followups" if count_followups else report
+        return csv_response(
+            f"{name}-{timezone.localdate()}.csv", [column_headings, *table, total_data]
+        )
 
     # Chart.js data
     labels = possible_options
