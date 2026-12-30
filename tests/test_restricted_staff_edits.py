@@ -160,6 +160,18 @@ class FollowUpEditViewTests(FollowUpAuthorshipMixin, TestCase):
         self.followup.refresh_from_db()
         self.assertEqual(self.followup.comment, "Rewritten")
 
+    def test_superuser_can_edit_a_followup_without_an_author(self):
+        FollowUp.objects.filter(id=self.followup.id).update(user=None)
+        self.post_edit(self.root)
+        followup = self.ticket.followup_set.get()
+        self.assertEqual(followup.comment, "Rewritten")
+        self.assertIsNone(followup.user)
+
+    def test_staff_cannot_edit_a_followup_without_an_author(self):
+        FollowUp.objects.filter(id=self.followup.id).update(user=None)
+        response = self.post_edit(self.colleague)
+        self.assertEqual(response.status_code, 403)
+
     @mock.patch.object(helpdesk_settings, "HELPDESK_SHOW_EDIT_BUTTON_FOLLOW_UP", False)
     def test_nobody_can_edit_when_editing_is_disabled(self):
         response = self.post_edit(self.author)
