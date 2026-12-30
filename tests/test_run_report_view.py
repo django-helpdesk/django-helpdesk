@@ -662,6 +662,7 @@ class ReportCsvTests(TestCase):
             "queuestatus",
             "queuemonth",
             "daysuntilticketclosedbymonth",
+            "openedclosedbymonth",
         ):
             with self.subTest(report=report):
                 rows = self._rows(self._get(report))
@@ -695,3 +696,139 @@ class ReportCsvTests(TestCase):
         self.assertContains(r, "format=csv")
         self.assertContains(r, "count=followups")
         self.assertEqual(r["Content-Type"], "text/html; charset=utf-8")
+
+
+class OpenedClosedReportTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_staff_user()
+        cls.queue = Queue.objects.create(title="Accounts", slug="accounts")
+        cls.other_queue = Queue.objects.create(title="Support", slug="support")
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def _ticket(self, opened, closed=(), status=None, queue=None):
+        ticket = Ticket.objects.create(title="Ticket", queue=queue or self.queue)
+        for date in closed:
+            FollowUp.objects.create(
+                ticket=ticket,
+                new_status=Ticket.CLOSED_STATUS,
+                date=datetime(*date, tzinfo=UTC),
+            )
+        if status is None:
+            status = Ticket.CLOSED_STATUS if closed else Ticket.OPEN_STATUS
+        Ticket.objects.filter(pk=ticket.pk).update(
+            created=datetime(*opened, tzinfo=UTC), status=status
+        )
+        return ticket
+
+    def _get(self, **params):
+        return self.client.get(
+            reverse("helpdesk:run_report", args=["openedclosedbymonth"]), params
+        )
+
+    def _table(self, response):
+        context = response.context
+        return [context["headings"][1:], *context["data"], context["total_data"]]
+
+    def test_opened_closed_and_backlog(self):
+        self._ticket((2026, 1, 5), closed=[(2026, 3, 5)])
+        self._ticket((2026, 1, 6), closed=[(2026, 1, 9)])
+        self._ticket((2026, 1, 7))
+        self._ticket((2026, 2, 7))
+
+        self.assertEqual(
+            self._table(self._get()),
+            [
+                ["2026-1", "2026-2", "2026-3"],
+                ["Opened", 3, 1, 0],
+                ["Closed", 1, 0, 1],
+                ["Change in backlog", "2", "1", "-1"],
+            ],
+        )
+
+    def test_ticket_closed_twice_counts_once_in_the_last_month(self):
+        self._ticket((2026, 1, 5), closed=[(2026, 1, 9), (2026, 3, 9)])
+
+        self.assertEqual(self._table(self._get())[2], ["Closed", 0, 0, 1])
+
+    def test_reopened_ticket_is_not_closed(self):
+        self._ticket((2026, 1, 5), closed=[(2026, 1, 9)], status=Ticket.REOPENED_STATUS)
+
+        self.assertEqual(self._table(self._get())[2], ["Closed", 0])
+
+    def test_duplicates_are_left_out(self):
+        self._ticket((2026, 1, 5))
+        self._ticket((2026, 1, 5), status=Ticket.DUPLICATE_STATUS)
+
+        self.assertEqual(self._table(self._get())[1], ["Opened", 1])
+
+    def test_date_range_applies_to_each_date_separately(self):
+        self._ticket((2026, 1, 5), closed=[(2026, 3, 5)])
+        self._ticket((2026, 3, 1), closed=[(2026, 4, 1)])
+
+        r = self._get(date_from="2026-03-01", date_to="2026-03-31")
+
+        self.assertEqual(
+            self._table(r),
+            [["2026-3"], ["Opened", 1], ["Closed", 1], ["Change in backlog", "0"]],
+        )
+
+    def test_months_follow_the_active_timezone(self):
+        self._ticket((2026, 2, 1, 5), closed=[(2026, 3, 1, 5)])
+
+        with timezone.override("Pacific/Honolulu"):
+            r = self._get()
+
+        self.assertEqual(self._table(r)[0], ["2026-1", "2026-2"])
+
+    def test_queue_permissions_and_saved_query(self):
+        self._ticket((2026, 1, 5))
+        self._ticket((2026, 1, 5), queue=self.other_queue)
+        saved = SavedSearch.objects.create(
+            user=self.user,
+            title="Accounts only",
+            query=query_to_base64({"filtering": {"queue__id__in": [self.queue.pk]}}),
+        )
+
+        self.assertEqual(self._table(self._get())[1], ["Opened", 2])
+        self.assertEqual(self._table(self._get(saved_query=saved.pk))[1], ["Opened", 1])
+        with mock.patch(
+            "helpdesk.user.HelpdeskUser.accessible_queues",
+            return_value=Queue.objects.filter(pk=self.queue.pk),
+        ):
+            self.assertEqual(self._table(self._get())[1], ["Opened", 1])
+
+    def test_negative_backlog_stays_a_number_in_the_csv(self):
+        self._ticket((2026, 1, 5), closed=[(2026, 2, 5)])
+
+        r = self._get(format="csv", date_from="2026-02-01")
+
+        self.assertIn("Change in backlog,-1", r.content.decode())
+
+    def test_no_dates_in_range(self):
+        self._ticket((2026, 1, 5))
+
+        r = self._get(date_from="2026-05-01")
+
+        self.assertEqual(r.status_code, HTTPStatus.OK)
+        self.assertEqual(r.context["data"], [])
+
+    def test_followup_count_is_ignored(self):
+        self._ticket((2026, 1, 5))
+
+        r = self._get(count="followups")
+
+        self.assertFalse(r.context["can_count_followups"])
+        self.assertEqual(self._table(r)[1], ["Opened", 1])
+        self.assertContains(r, "By the date tickets were opened or closed.")
+
+    def test_report_is_linked_from_the_index(self):
+        self._ticket((2026, 1, 5))
+
+        r = self.client.get(reverse("helpdesk:report_index"))
+
+        self.assertContains(
+            r, reverse("helpdesk:run_report", args=["openedclosedbymonth"])
+        )
