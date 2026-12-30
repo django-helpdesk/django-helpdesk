@@ -189,9 +189,13 @@
             <div class="btn-group" role="group" aria-label="{% translate "Count" %}">
               <a class="btn {% if not count_followups %}btn-primary{% else %}bg-body-tertiary border{% endif %}"
                  {% if not count_followups %}aria-current="true"{% endif %}
+                 data-bs-toggle="tooltip"
+                 data-bs-title="{% translate "Count tickets, dated by when they were opened" %}"
                  href="{% querystring count=None %}">{% translate "Tickets" %}</a>
               <a class="btn {% if count_followups %}btn-primary{% else %}bg-body-tertiary border{% endif %}"
                  {% if count_followups %}aria-current="true"{% endif %}
+                 data-bs-toggle="tooltip"
+                 data-bs-title="{% translate "Count follow-ups that have a comment, dated by when they were written. Opening messages and automatic escalations are left out." %}"
                  href="{% querystring count="followups" %}">{% translate "Follow-ups" %}</a>
             </div>
           </div>
