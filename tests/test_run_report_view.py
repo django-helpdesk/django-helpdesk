@@ -203,6 +203,41 @@ class RunReportSavedQueryTests(TestCase):
                     self.client.get(r.url), "cannot be used to filter reports"
                 )
 
+    def test_malformed_saved_query_is_reported(self):
+        for params in (
+            {"filtering": {"status__in": ["x"]}},
+            {"filtering": {"status__in": [10**30]}},
+            {"filtering": {"queue__id__in": 3}},
+            {"filtering": {"created__gte": 5}},
+            {"filtering": None},
+            {"filtering_null": {"assigned_to__id__isnull": "x"}},
+            {"search_string": 5},
+            {"sorting": ["created"]},
+        ):
+            with self.subTest(params=params):
+                r = self._run(**params)
+
+                self.assertRedirects(
+                    r, reverse("helpdesk:report_index"), fetch_redirect_response=False
+                )
+                self.assertContains(
+                    self.client.get(r.url), "cannot be used to filter reports"
+                )
+
+    def test_undecodable_saved_query_redirects(self):
+        for query in ("x", "/w==", query_to_base64([1]), query_to_base64(None)):
+            for name, args in (("run_report", ["queuestatus"]), ("list", [])):
+                with self.subTest(query=query, view=name):
+                    saved = SavedSearch.objects.create(
+                        user=self.user, title="Broken", query=query
+                    )
+                    r = self.client.get(
+                        reverse(f"helpdesk:{name}", args=args),
+                        {"saved_query": saved.pk},
+                    )
+
+                    self.assertEqual(r.status_code, HTTPStatus.FOUND)
+
     def test_report_without_a_saved_query_is_unfiltered(self):
         r = self.client.get(reverse("helpdesk:run_report", args=["queuestatus"]))
 
