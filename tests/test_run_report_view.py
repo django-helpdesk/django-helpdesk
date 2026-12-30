@@ -7,7 +7,7 @@ from unittest import mock
 
 from django.core.management import call_command
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
 from django.utils import timezone
@@ -305,6 +305,20 @@ class DaysUntilClosedReportTests(TestCase):
 
         self.assertEqual(self._report()["data"][0][-1], expected)
 
+    def test_closing_through_the_api_counts_for_a_reopened_ticket(self):
+        ticket = self._ticket(
+            self.accounts, closed_after=[3], status=Ticket.REOPENED_STATUS
+        )
+        self.client.force_login(self.user)
+        self.client.patch(
+            f"/api/tickets/{ticket.pk}/",
+            {"status": Ticket.CLOSED_STATUS},
+            content_type="application/json",
+        )
+        expected = float((timezone.now() - self.CREATED).days)
+
+        self.assertEqual(self._report()["data"][0][-1], expected)
+
     def test_last_modification_is_used_without_a_recorded_closing(self):
         self._ticket(self.accounts, modified_after=5)
 
@@ -509,6 +523,71 @@ class FollowUpCountReportTests(TestCase):
             self._get("userqueue", count="followups")
 
         self.assertEqual(len(after), len(before))
+
+    def test_ticket_descriptions_are_not_loaded(self):
+        with CaptureQueriesContext(connection) as queries:
+            self._get("userqueue", count="followups")
+
+        self.assertFalse(
+            [query for query in queries if '"description"' in query["sql"]]
+        )
+
+
+class NaiveDatetimeReportTests(TestCase):
+    REPORTS = (
+        "userstatus",
+        "userpriority",
+        "userqueue",
+        "usermonth",
+        "queuemonth",
+        "queuestatus",
+        "queuepriority",
+        "daysuntilticketclosedbymonth",
+        "openedclosedbymonth",
+    )
+
+    def setUp(self):
+        settings_override = override_settings(USE_TZ=False)
+        settings_override.enable()
+        self.addCleanup(settings_override.disable)
+        self.user = get_staff_user()
+        self.client.force_login(self.user)
+        queue = Queue.objects.create(title="Accounts", slug="accounts")
+        ticket = Ticket.objects.create(title="Ticket", queue=queue)
+        FollowUp.objects.create(
+            ticket=ticket,
+            user=self.user,
+            comment="Done",
+            new_status=Ticket.CLOSED_STATUS,
+            date=datetime(2026, 2, 28, 23, 59, tzinfo=UTC).replace(tzinfo=None),
+        )
+        Ticket.objects.filter(pk=ticket.pk).update(
+            created=datetime(2026, 2, 1, tzinfo=UTC).replace(tzinfo=None),
+            status=Ticket.CLOSED_STATUS,
+        )
+
+    def test_every_report_runs(self):
+        february = {"date_from": "2026-02-01", "date_to": "2026-02-28"}
+        for report in self.REPORTS:
+            for params in ({}, february, {"count": "followups"}, {"format": "csv"}):
+                with self.subTest(report=report, params=params):
+                    r = self.client.get(
+                        reverse("helpdesk:run_report", args=[report]), params
+                    )
+
+                    self.assertEqual(r.status_code, HTTPStatus.OK)
+                    if "format" not in params:
+                        self.assertTrue(r.context["data"])
+
+    def test_presets_run(self):
+        for period in ("30d", "90d", "year"):
+            with self.subTest(period=period):
+                r = self.client.get(
+                    reverse("helpdesk:run_report", args=["queuemonth"]),
+                    {"period": period},
+                )
+
+                self.assertEqual(r.status_code, HTTPStatus.OK)
 
 
 class SystemMessageCountTests(TestCase):

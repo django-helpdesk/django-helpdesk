@@ -14,6 +14,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db.models.query import QuerySet
+from django.utils import timezone
 from django.utils.encoding import smart_str
 
 from helpdesk import settings as helpdesk_settings
@@ -104,6 +105,19 @@ def safe_template_context(ticket):
     context["ticket"]["queue"] = context["queue"]
 
     return context
+
+
+def to_local_time(value: datetime) -> datetime:
+    return timezone.localtime(value) if timezone.is_aware(value) else value
+
+
+def local_today() -> date:
+    return to_local_time(timezone.now()).date()
+
+
+def start_of_local_day(day: date) -> datetime:
+    midnight = datetime.combine(day, time.min)
+    return timezone.make_aware(midnight) if settings.USE_TZ else midnight
 
 
 def text_is_spam(text, request):

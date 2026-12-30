@@ -3,6 +3,7 @@ from _datetime import timedelta
 from typing import ClassVar
 
 from django.contrib.auth.models import Permission, User
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test import override_settings
@@ -214,6 +215,48 @@ class TicketTest(APITestCase):
         self.assertEqual(response.status_code, HTTP_200_OK)
         test_ticket.refresh_from_db()
         self.assertEqual(test_ticket.description, "New description")
+
+    def test_status_change_is_recorded_as_a_private_followup(self):
+        staff_user = User.objects.create_user(username="admin", is_staff=True)
+        ticket = Ticket.objects.create(
+            queue=self.queue,
+            title="Test ticket",
+            description="Description",
+            submitter_email="test@mail.com",
+        )
+        self.client.force_authenticate(staff_user)
+        url = f"/api/tickets/{ticket.id}/"
+        full_data = {
+            "queue": self.queue.id,
+            "title": "Test ticket",
+            "status": Ticket.REOPENED_STATUS,
+        }
+
+        for method, data in (
+            (self.client.patch, {"status": Ticket.CLOSED_STATUS}),
+            (self.client.put, full_data),
+        ):
+            with self.subTest(status=data["status"]):
+                response = method(url, data)
+
+                self.assertEqual(response.status_code, HTTP_200_OK)
+                followup = ticket.followup_set.get(new_status=data["status"])
+                self.assertFalse(followup.public)
+                self.assertEqual(followup.user, staff_user)
+                self.assertEqual(followup.email_recipients, [])
+        self.assertEqual(mail.outbox, [])
+
+    def test_unchanged_status_is_not_recorded(self):
+        staff_user = User.objects.create_user(username="admin", is_staff=True)
+        ticket = Ticket.objects.create(queue=self.queue, title="Test ticket")
+        self.client.force_authenticate(staff_user)
+
+        for data in ({"title": "New title"}, {"status": ticket.status}):
+            with self.subTest(data=data):
+                response = self.client.patch(f"/api/tickets/{ticket.id}/", data)
+
+                self.assertEqual(response.status_code, HTTP_200_OK)
+                self.assertFalse(ticket.followup_set.exists())
 
     def test_delete_api_ticket(self):
         staff_user = User.objects.create_user(username="admin", is_staff=True)

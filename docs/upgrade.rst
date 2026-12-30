@@ -95,6 +95,26 @@ Public submission alone no longer makes a queue visible in reports.
 Ticket counts, customer statistics, and monthly report periods follow
 the same restriction. Staff without accessible queues see empty reports.
 
+"Days until closed" averages use the closing date
+-------------------------------------------------
+
+The averages on the reports page and in the "Days until ticket closed by
+Month" report will change after upgrading. They now run from the date a ticket
+was opened to the date it was last closed, and only include tickets that are
+currently closed. Previously they ran to the last modification, so any
+activity after closing increased them. Closed tickets without a recorded
+closing still use their last modification date.
+
+Status changes on the Kanban board and through the API are recorded
+-------------------------------------------------------------------
+
+Moving a card to another column on the Kanban board now adds a private
+follow-up to the ticket with the new status. Changing a ticket's status with a
+``PUT`` or ``PATCH`` request to ``/api/tickets/<ticket-id>`` does the same. No
+e-mail is sent for these follow-ups, but they appear in the ticket's history
+and in the ``followup_set`` returned by the API. Status changes made these ways
+before upgrading are not added retroactively.
+
 Prerequisites
 -------------
 

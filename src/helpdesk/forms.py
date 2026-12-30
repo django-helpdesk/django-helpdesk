@@ -26,6 +26,7 @@ from helpdesk import settings as helpdesk_settings
 from helpdesk.lib import (
     convert_value,
     get_assignable_users,
+    local_today,
     process_attachments,
     safe_template_context,
 )
@@ -948,7 +949,7 @@ class ReportDateRangeForm(forms.Form):
         return cleaned_data
 
     def get_range(self):
-        today = timezone.localdate()
+        today = local_today()
         period = self.cleaned_data["period"]
         if period == "30d":
             return today - timedelta(days=29), today
