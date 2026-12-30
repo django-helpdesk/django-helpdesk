@@ -1709,24 +1709,46 @@ def get_report_table_and_totals(
     return table, totals
 
 
+def followups_with_comment(tickets):
+    return (
+        FollowUp.objects.filter(ticket__in=tickets.values("pk"))
+        .exclude(Q(comment__isnull=True) | Q(comment=""))
+        .select_related("user", "ticket__queue")
+    )
+
+
+def get_report_entries(report_queryset):
+    for item in report_queryset:
+        if isinstance(item, FollowUp):
+            author = item.user
+            name = (
+                author.get_full_name() or author.get_username()
+                if author
+                else _("No author")
+            )
+            yield item.ticket, name, item.date
+        else:
+            yield item, item.get_assigned_to, item.created
+
+
 def update_summary_tables(report_queryset, report, summarytable, summarytable2):
     metric3 = False
-    for ticket in report_queryset:
+    for ticket, user_name, date in get_report_entries(report_queryset):
         if report == "userpriority":
-            metric1 = f"{ticket.get_assigned_to}"
+            metric1 = f"{user_name}"
             metric2 = f"{ticket.get_priority_display()}"
 
         elif report == "userqueue":
-            metric1 = f"{ticket.get_assigned_to}"
+            metric1 = f"{user_name}"
             metric2 = f"{ticket.queue.title}"
 
         elif report == "userstatus":
-            metric1 = f"{ticket.get_assigned_to}"
+            metric1 = f"{user_name}"
             metric2 = f"{ticket.get_status_display()}"
 
         elif report == "usermonth":
-            metric1 = f"{ticket.get_assigned_to}"
-            metric2 = f"{ticket.created.year}-{ticket.created.month}"
+            metric1 = f"{user_name}"
+            metric2 = f"{date.year}-{date.month}"
 
         elif report == "queuepriority":
             metric1 = f"{ticket.queue.title}"
@@ -1738,11 +1760,11 @@ def update_summary_tables(report_queryset, report, summarytable, summarytable2):
 
         elif report == "queuemonth":
             metric1 = f"{ticket.queue.title}"
-            metric2 = f"{ticket.created.year}-{ticket.created.month}"
+            metric2 = f"{date.year}-{date.month}"
 
         elif report == "daysuntilticketclosedbymonth":
             metric1 = f"{ticket.queue.title}"
-            metric2 = f"{ticket.created.year}-{ticket.created.month}"
+            metric2 = f"{date.year}-{date.month}"
             metric3 = days_to_close(ticket)
 
         else:
@@ -1798,7 +1820,13 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             return HttpResponseRedirect(index_url)
         report_queryset = report_queryset.filter(pk__in=matching.values("pk"))
 
-    if report == "daysuntilticketclosedbymonth":
+    can_count_followups = report != "daysuntilticketclosedbymonth"
+    count_followups = can_count_followups and request.GET.get("count") == "followups"
+    date_field = "created"
+    if count_followups:
+        report_queryset = followups_with_comment(report_queryset)
+        date_field = "date"
+    elif report == "daysuntilticketclosedbymonth":
         report_queryset = with_closed_at(
             report_queryset.filter(status=Ticket.CLOSED_STATUS)
         )
@@ -1808,14 +1836,15 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     # a second table for more complex queries
     summarytable2 = defaultdict(int)
 
-    first_ticket = report_queryset.order_by("created").first()
-    last_ticket = report_queryset.order_by("-created").first()
+    dates = report_queryset.order_by(date_field).values_list(date_field, flat=True)
+    first_date = dates.first()
+    last_date = dates.last()
 
     # One period per month, from the first ticket's month to the last one's
     periods = []
-    if first_ticket is not None:
-        year, month = first_ticket.created.year, first_ticket.created.month
-        last_period = (last_ticket.created.year, last_ticket.created.month)
+    if first_date is not None:
+        year, month = first_date.year, first_date.month
+        last_period = (last_date.year, last_date.month)
         while (year, month) <= last_period:
             periods.append(f"{year}-{month}")
             month += 1
@@ -1882,6 +1911,17 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         possible_options = periods
         charttype = "line"
 
+    if count_followups:
+        desc = {
+            "userpriority": _("Follow-ups written by each user, by ticket priority"),
+            "userqueue": _("Follow-ups written by each user, by ticket queue"),
+            "userstatus": _("Follow-ups written by each user, by ticket status"),
+            "usermonth": _("Follow-ups written by each user, by month"),
+            "queuepriority": _("Follow-ups in each queue, by ticket priority"),
+            "queuestatus": _("Follow-ups in each queue, by ticket status"),
+            "queuemonth": _("Follow-ups in each queue, by month"),
+        }[report]
+
     update_summary_tables(report_queryset, report, summarytable, summarytable2)
     monthly_averages = {}
     if report == "daysuntilticketclosedbymonth":
@@ -1913,7 +1953,9 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         y_label = _("Days")
     else:
         total_label = _("Total")
-        y_label = _("Number of tickets")
+        y_label = (
+            _("Number of follow-ups") if count_followups else _("Number of tickets")
+        )
     total_data = [total_label] + [str(totals.get(hdr, 0)) for hdr in possible_options]
 
     # Chart.js data
@@ -1936,6 +1978,8 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         "from_saved_query": saved_query is not None,
         "saved_query": saved_query,
         "chart_data": chart_data,
+        "can_count_followups": can_count_followups,
+        "count_followups": count_followups,
     }
 
     return render(request, "helpdesk/report_output.html", ctx)

@@ -1,7 +1,10 @@
 from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
+from unittest import mock
 
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
 
 from helpdesk.models import FollowUp, Queue, SavedSearch, Ticket
@@ -286,3 +289,129 @@ class DaysUntilClosedReportTests(TestCase):
         stats = calc_basic_ticket_stats(Ticket.objects.all())
 
         self.assertEqual(stats["average_nbr_days_until_ticket_closed"], 4)
+
+
+class FollowUpCountReportTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_staff_user()
+        cls.queue = Queue.objects.create(title="Accounts", slug="accounts")
+        cls.other_queue = Queue.objects.create(title="Support", slug="support")
+        cls.ticket = Ticket.objects.create(
+            title="Locked", queue=cls.queue, status=Ticket.OPEN_STATUS
+        )
+        cls.other_ticket = Ticket.objects.create(title="Slow", queue=cls.other_queue)
+        for month in (1, 3):
+            FollowUp.objects.create(
+                ticket=cls.ticket,
+                user=cls.user,
+                comment="Looking into it",
+                date=datetime(2026, month, 15, tzinfo=UTC),
+            )
+        FollowUp.objects.create(
+            ticket=cls.other_ticket,
+            comment="Any news?",
+            date=datetime(2026, 2, 15, tzinfo=UTC),
+        )
+        FollowUp.objects.create(ticket=cls.ticket, user=cls.user, title="Assigned")
+        FollowUp.objects.create(ticket=cls.ticket, user=cls.user, comment="")
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def _get(self, report, **params):
+        return self.client.get(reverse("helpdesk:run_report", args=[report]), params)
+
+    def _totals(self, response):
+        return {row[0]: sum(row[1:]) for row in response.context["data"]}
+
+    def test_only_followups_with_a_comment_are_counted_by_author(self):
+        name = self.user.get_full_name() or self.user.get_username()
+
+        for report in ("userpriority", "userqueue", "userstatus", "usermonth"):
+            with self.subTest(report=report):
+                r = self._get(report, count="followups")
+
+                self.assertEqual(self._totals(r), {name: 2, "No author": 1})
+
+    def test_queue_reports_count_followups(self):
+        for report in ("queuepriority", "queuestatus", "queuemonth"):
+            with self.subTest(report=report):
+                r = self._get(report, count="followups")
+
+                self.assertEqual(self._totals(r), {"Accounts": 2, "Support": 1})
+                self.assertEqual(
+                    r.context["chart_data"]["y_label"], "Number of follow-ups"
+                )
+
+    def test_months_come_from_the_followup_dates(self):
+        r = self._get("queuemonth", count="followups")
+
+        self.assertEqual(r.context["headings"][1:], ["2026-1", "2026-2", "2026-3"])
+        self.assertEqual(
+            r.context["data"], [["Accounts", 1, 0, 1], ["Support", 0, 1, 0]]
+        )
+
+    def test_tickets_are_counted_by_default(self):
+        for params in ({}, {"count": "tickets"}, {"count": "nonsense"}):
+            with self.subTest(params=params):
+                r = self._get("queuestatus", **params)
+
+                self.assertEqual(self._totals(r), {"Accounts": 1, "Support": 1})
+
+    def test_no_followups(self):
+        FollowUp.objects.all().delete()
+
+        for report in ("queuestatus", "queuemonth"):
+            with self.subTest(report=report):
+                r = self._get(report, count="followups")
+
+                self.assertEqual(r.status_code, HTTPStatus.OK)
+                self.assertEqual(r.context["data"], [])
+
+    def test_days_until_closed_always_counts_tickets(self):
+        Ticket.objects.filter(pk=self.ticket.pk).update(status=Ticket.CLOSED_STATUS)
+
+        r = self._get("daysuntilticketclosedbymonth", count="followups")
+
+        self.assertFalse(r.context["count_followups"])
+        self.assertEqual(r.context["chart_data"]["y_label"], "Days")
+        self.assertNotContains(r, '?count=followups">Follow-ups')
+
+    def test_saved_query_and_count_are_kept_in_links(self):
+        saved = SavedSearch.objects.create(
+            user=self.user,
+            title="Accounts only",
+            query=query_to_base64({"filtering": {"queue__id__in": [self.queue.pk]}}),
+        )
+
+        r = self._get("queuestatus", saved_query=saved.pk, count="followups")
+
+        self.assertEqual(self._totals(r), {"Accounts": 2})
+        params = f"?saved_query={saved.pk}&amp;count=followups"
+        self.assertContains(
+            r, reverse("helpdesk:run_report", args=["userpriority"]) + params
+        )
+        self.assertContains(r, f'href="?saved_query={saved.pk}">Tickets')
+        self.assertContains(r, 'name="count" value="followups"')
+
+    def test_inaccessible_queues_are_left_out(self):
+        with mock.patch(
+            "helpdesk.user.HelpdeskUser.accessible_queues",
+            return_value=Queue.objects.filter(pk=self.queue.pk),
+        ):
+            r = self._get("queuestatus", count="followups")
+
+        self.assertEqual(self._totals(r), {"Accounts": 2})
+
+    def test_number_of_queries_does_not_grow_with_followups(self):
+        with CaptureQueriesContext(connection) as before:
+            self._get("userqueue", count="followups")
+        for _ in range(5):
+            FollowUp.objects.create(
+                ticket=self.other_ticket, user=self.user, comment="More"
+            )
+        with CaptureQueriesContext(connection) as after:
+            self._get("userqueue", count="followups")
+
+        self.assertEqual(len(after), len(before))

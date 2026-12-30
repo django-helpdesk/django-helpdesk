@@ -41,25 +41,25 @@
           {% url 'helpdesk:run_report' report='usermonth' as user_month_url %}
           <li>
             <a class="dropdown-item"
-               href='{{ user_priority_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+               href='{{ user_priority_url }}{% querystring %}'>
               {% translate "by Priority" %}
             </a>
           </li>
           <li>
             <a class="dropdown-item"
-               href='{{ user_queue_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+               href='{{ user_queue_url }}{% querystring %}'>
               {% translate "by Queue" %}
             </a>
           </li>
           <li>
             <a class="dropdown-item"
-               href='{{ user_status_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+               href='{{ user_status_url }}{% querystring %}'>
               {% translate "by Status" %}
             </a>
           </li>
           <li>
             <a class="dropdown-item"
-               href='{{ user_month_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+               href='{{ user_month_url }}{% querystring %}'>
               {% translate "by Month" %}
             </a>
           </li>
@@ -75,25 +75,25 @@
           {% url 'helpdesk:run_report' report='daysuntilticketclosedbymonth' as closed_by_month_url %}
           <li>
             <a class="dropdown-item"
-               href='{{ queue_priority_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+               href='{{ queue_priority_url }}{% querystring %}'>
               {% translate "by Priority" %}
             </a>
           </li>
           <li>
             <a class="dropdown-item"
-               href='{{ queue_status_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+               href='{{ queue_status_url }}{% querystring %}'>
               {% translate "by Status" %}
             </a>
           </li>
           <li>
             <a class="dropdown-item"
-               href='{{ queue_month_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+               href='{{ queue_month_url }}{% querystring %}'>
               {% translate "by Month" %}
             </a>
           </li>
           <li>
             <a class="dropdown-item"
-               href='{{ closed_by_month_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+               href='{{ closed_by_month_url }}{% querystring %}'>
               {% translate "Days until ticket closed by Month" %}
             </a>
           </li>
@@ -109,6 +109,7 @@
         <div class="row">
           <div class="col-12 col-lg-4">
             <form>
+              {% if count_followups %}<input type="hidden" name="count" value="followups" />{% endif %}
               <label class="form-label" for="saved_query">{% translate "Select Query" %}</label>
               <div class="input-group mb-3">
                 <select class="form-select" name="saved_query">
@@ -136,6 +137,18 @@
           <h2 class="fs-5 mb-1">{{ title }}</h2>
           <p class="small text-body-secondary">{{ desc }}</p>
         </div>
+        {% if can_count_followups %}
+          <div class="col-auto">
+            <div class="btn-group" role="group" aria-label="{% translate "Count" %}">
+              <a class="btn {% if not count_followups %}btn-primary{% else %}bg-body-tertiary border{% endif %}"
+                 {% if not count_followups %}aria-current="true"{% endif %}
+                 href="{% querystring count=None %}">{% translate "Tickets" %}</a>
+              <a class="btn {% if count_followups %}btn-primary{% else %}bg-body-tertiary border{% endif %}"
+                 {% if count_followups %}aria-current="true"{% endif %}
+                 href="{% querystring count="followups" %}">{% translate "Follow-ups" %}</a>
+            </div>
+          </div>
+        {% endif %}
         <div class="col-auto">
           {# Chart settings dropdown #}
           <div class="dropdown">
