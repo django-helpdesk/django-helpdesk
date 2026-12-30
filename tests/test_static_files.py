@@ -8,4 +8,5 @@ import helpdesk
 class StaticFilesTests(SimpleTestCase):
     def test_no_html_page_is_served_as_a_static_file(self):
         static = Path(helpdesk.__file__).parent / "static"
-        self.assertEqual([str(p) for p in static.rglob("*.htm*")], [])
+        pages = [str(p) for p in static.rglob("*") if p.suffix in {".html", ".htm"}]
+        self.assertEqual(pages, [])
