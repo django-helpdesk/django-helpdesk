@@ -1428,7 +1428,7 @@ def load_saved_query(request, query_params=None):
             else:
                 b64query = saved_query.query
             query_params = query_from_base64(b64query)
-        except json.JSONDecodeError:
+        except (TypeError, ValueError):
             raise QueryLoadError()
     return saved_query, query_params
 
@@ -1712,6 +1712,10 @@ def get_report_table_and_totals(
     return table, totals
 
 
+def raise_if_query_cannot_run(queryset):
+    queryset.exists()
+
+
 def followups_with_comment(tickets):
     return (
         FollowUp.objects.filter(ticket__in=tickets.values("pk"))
@@ -1869,7 +1873,15 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             matching = Query(
                 HelpdeskUser(request.user), base64query=query_to_base64(query_params)
             ).get()
-        except (SuspiciousOperation, ValidationError):
+            raise_if_query_cannot_run(matching)
+        except (
+            AttributeError,
+            OverflowError,
+            SuspiciousOperation,
+            TypeError,
+            ValidationError,
+            ValueError,
+        ):
             messages.error(
                 request,
                 _("The saved query “%(title)s” cannot be used to filter reports.")
