@@ -2063,7 +2063,19 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     # Add total row to table
     if report == "daysuntilticketclosedbymonth":
         total_label = _("Average")
-        totals = monthly_averages
+        table = [
+            [
+                queue,
+                *[
+                    summarytable[queue, month]
+                    if (queue, month) in summarytable2
+                    else None
+                    for month in periods
+                ],
+            ]
+            for queue in header1
+        ]
+        totals = {month: monthly_averages.get(month) for month in periods}
         y_label = _("Days")
     elif report == "openedclosedbymonth":
         total_label = _("Change in backlog")
@@ -2078,7 +2090,9 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             _("Number of follow-ups") if count_followups else _("Number of tickets")
         )
     total_values = [totals.get(hdr, 0) for hdr in possible_options]
-    total_data = [total_label] + [str(value) for value in total_values]
+    total_data = [total_label] + [
+        None if value is None else str(value) for value in total_values
+    ]
 
     if request.GET.get("format") == "csv":
         name = f"{report}-followups" if count_followups else report

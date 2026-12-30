@@ -333,6 +333,41 @@ class DaysUntilClosedReportTests(TestCase):
         self.assertEqual(context["total_data"], ["Average", "4.0"])
         self.assertEqual(context["chart_data"]["y_label"], "Days")
 
+    def test_months_without_closed_tickets_are_empty(self):
+        first = self._ticket(self.accounts, closed_after=[10])
+        Ticket.objects.filter(pk=first.pk).update(
+            created=datetime(2026, 1, 10, tzinfo=UTC),
+        )
+        FollowUp.objects.filter(ticket=first).update(
+            date=datetime(2026, 1, 20, tzinfo=UTC)
+        )
+        self._ticket(self.accounts, closed_after=[0])
+        self._ticket(self.support, closed_after=[2])
+        self.client.force_login(self.user)
+        url = reverse("helpdesk:run_report", args=["daysuntilticketclosedbymonth"])
+
+        r = self.client.get(url)
+
+        rows = [["Accounts", 10.0, None, 0.0], ["Support", None, None, 2.0]]
+        self.assertEqual(r.context["headings"][1:], ["2026-1", "2026-2", "2026-3"])
+        self.assertEqual(r.context["data"], rows)
+        self.assertEqual(r.context["total_data"], ["Average", "10.0", None, "1.0"])
+        self.assertEqual(
+            [dataset["data"] for dataset in r.context["chart_data"]["datasets"]],
+            [row[1:] for row in rows],
+        )
+        self.assertContains(r, "–</td>", count=4)
+
+        content = self.client.get(url, {"format": "csv"}).content.decode("utf-8-sig")
+        self.assertEqual(
+            list(csv.reader(content.splitlines()))[1:],
+            [
+                ["Accounts", "10.0", "", "0.0"],
+                ["Support", "", "", "2.0"],
+                ["Average", "10.0", "", "1.0"],
+            ],
+        )
+
     def test_index_statistics_use_the_closing_date(self):
         self._ticket(self.accounts, closed_after=[3], modified_after=50)
         self._ticket(self.accounts, modified_after=5)
