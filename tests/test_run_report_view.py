@@ -4,7 +4,8 @@ from http import HTTPStatus
 from django.test import TestCase
 from django.urls import resolve, reverse
 
-from helpdesk.models import Queue, Ticket
+from helpdesk.models import Queue, SavedSearch, Ticket
+from helpdesk.query import query_to_base64
 
 from .helpers import get_staff_user
 
@@ -123,3 +124,82 @@ class RunReportViewTests(TestCase):
         self.assertEqual(response.context["headings"][1:], ["2026-3"])
         self.assertEqual(response.context["data"], [["Accounts", 3.0]])
         self.assertEqual(response.context["total_data"], ["Total", "3.0"])
+
+
+class RunReportSavedQueryTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_staff_user()
+        cls.accounts = Queue.objects.create(title="Accounts", slug="accounts")
+        cls.support = Queue.objects.create(title="Support", slug="support")
+        for queue in (cls.accounts, cls.support):
+            Ticket.objects.create(title=f"{queue.title} ticket", queue=queue)
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def _run(self, report="queuestatus", **query):
+        params = {"filtering": {}, "filtering_null": {}, "sorting": "created", **query}
+        saved = SavedSearch.objects.create(
+            user=self.user, title="Mine", query=query_to_base64(params)
+        )
+        url = reverse("helpdesk:run_report", args=[report])
+        return self.client.get(url, {"saved_query": saved.pk})
+
+    def _rows(self, response):
+        return [row[0] for row in response.context["data"]]
+
+    def test_saved_query_filters_the_report(self):
+        r = self._run(filtering={"queue__id__in": [self.accounts.pk]})
+
+        self.assertEqual(self._rows(r), ["Accounts"])
+        self.assertEqual(r.context["total_data"][1], "1")
+
+    def test_saved_query_search_string_filters_the_report(self):
+        r = self._run(search_string="Support ticket")
+
+        self.assertEqual(self._rows(r), ["Support"])
+
+    def test_saved_query_sorted_by_last_followup(self):
+        r = self._run(
+            filtering={"queue__id__in": [self.accounts.pk]}, sorting="last_followup"
+        )
+
+        self.assertEqual(self._rows(r), ["Accounts"])
+
+    def test_months_only_cover_the_filtered_tickets(self):
+        Ticket.objects.filter(queue=self.support).update(
+            created=datetime(2020, 1, 15, tzinfo=UTC)
+        )
+        Ticket.objects.filter(queue=self.accounts).update(
+            created=datetime(2026, 3, 15, tzinfo=UTC)
+        )
+
+        r = self._run("queuemonth", filtering={"queue__id__in": [self.accounts.pk]})
+
+        self.assertEqual(r.context["headings"][1:], ["2026-3"])
+
+    def test_saved_query_matching_no_tickets(self):
+        for report in ("queuestatus", "queuemonth", "daysuntilticketclosedbymonth"):
+            with self.subTest(report=report):
+                r = self._run(report, filtering={"status__in": [Ticket.CLOSED_STATUS]})
+
+                self.assertEqual(r.status_code, HTTPStatus.OK)
+                self.assertEqual(self._rows(r), [])
+
+    def test_unsupported_saved_query_is_reported(self):
+        for filtering in ({"ships__id__in": [1]}, {"created__gte": "not a date"}):
+            with self.subTest(filtering=filtering):
+                r = self._run(filtering=filtering)
+
+                self.assertRedirects(
+                    r, reverse("helpdesk:report_index"), fetch_redirect_response=False
+                )
+                self.assertContains(
+                    self.client.get(r.url), "cannot be used to filter reports"
+                )
+
+    def test_report_without_a_saved_query_is_unfiltered(self):
+        r = self.client.get(reverse("helpdesk:run_report", args=["queuestatus"]))
+
+        self.assertEqual(self._rows(r), ["Accounts", "Support"])
