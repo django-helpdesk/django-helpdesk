@@ -13,7 +13,7 @@ import json
 import re
 from collections import defaultdict
 from copy import deepcopy
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 from django.conf import settings
 from django.contrib import messages
@@ -67,6 +67,7 @@ from helpdesk.forms import (
     EmailIgnoreForm,
     FormControlDeleteFormSet,
     MultipleTicketSelectForm,
+    ReportDateRangeForm,
     TicketCCEditForm,
     TicketCCEmailForm,
     TicketCCForm,
@@ -1717,6 +1718,18 @@ def followups_with_comment(tickets):
     )
 
 
+def filter_by_local_dates(queryset, field, date_from, date_to):
+    if date_from:
+        start = timezone.make_aware(datetime.combine(date_from, time.min))
+        queryset = queryset.filter(**{f"{field}__gte": start})
+    if date_to:
+        end = timezone.make_aware(
+            datetime.combine(date_to + timedelta(days=1), time.min)
+        )
+        queryset = queryset.filter(**{f"{field}__lt": end})
+    return queryset
+
+
 def get_report_entries(report_queryset):
     for item in report_queryset:
         if isinstance(item, FollowUp):
@@ -1726,9 +1739,9 @@ def get_report_entries(report_queryset):
                 if author
                 else _("No author")
             )
-            yield item.ticket, name, item.date
+            yield item.ticket, name, timezone.localtime(item.date)
         else:
-            yield item, item.get_assigned_to, item.created
+            yield item, item.get_assigned_to, timezone.localtime(item.created)
 
 
 def update_summary_tables(report_queryset, report, summarytable, summarytable2):
@@ -1803,6 +1816,16 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     except QueryLoadError:
         return HttpResponseRedirect(index_url)
 
+    date_range_form = ReportDateRangeForm(request.GET)
+    if not date_range_form.is_valid():
+        for errors in date_range_form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+        params = request.GET.copy()
+        for name in date_range_form.fields:
+            params.pop(name, None)
+        return HttpResponseRedirect(f"{request.path}?{params.urlencode()}")
+
     queues = HelpdeskUser(request.user).accessible_queues()
     report_queryset = qs.filter(queue__in=queues)
 
@@ -1831,6 +1854,10 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             report_queryset.filter(status=Ticket.CLOSED_STATUS)
         )
 
+    report_queryset = filter_by_local_dates(
+        report_queryset, date_field, *date_range_form.get_range()
+    )
+
     # Prepare data
     summarytable = defaultdict(int)
     # a second table for more complex queries
@@ -1843,6 +1870,8 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     # One period per month, from the first ticket's month to the last one's
     periods = []
     if first_date is not None:
+        first_date = timezone.localtime(first_date)
+        last_date = timezone.localtime(last_date)
         year, month = first_date.year, first_date.month
         last_period = (last_date.year, last_date.month)
         while (year, month) <= last_period:
@@ -1980,6 +2009,8 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         "chart_data": chart_data,
         "can_count_followups": can_count_followups,
         "count_followups": count_followups,
+        "date_range_form": date_range_form,
+        "date_range_label": date_range_form.get_range_label(),
     }
 
     return render(request, "helpdesk/report_output.html", ctx)

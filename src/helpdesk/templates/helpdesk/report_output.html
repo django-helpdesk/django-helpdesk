@@ -109,7 +109,9 @@
         <div class="row">
           <div class="col-12 col-lg-4">
             <form>
-              {% if count_followups %}<input type="hidden" name="count" value="followups" />{% endif %}
+              {% for name, value in request.GET.items %}
+                {% if name != "saved_query" %}<input type="hidden" name="{{ name }}" value="{{ value }}" />{% endif %}
+              {% endfor %}
               <label class="form-label" for="saved_query">{% translate "Select Query" %}</label>
               <div class="input-group mb-3">
                 <select class="form-select" name="saved_query">
@@ -136,6 +138,50 @@
         <div class="col">
           <h2 class="fs-5 mb-1">{{ title }}</h2>
           <p class="small text-body-secondary">{{ desc }}</p>
+        </div>
+        <div class="col-auto">
+          <div class="dropdown">
+            <button class="btn bg-body-tertiary border dropdown-toggle"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false">
+              <i class="fa-regular fa-calendar me-1"></i>
+              {{ date_range_label }}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end p-2">
+              <a class="dropdown-item rounded"
+                 href="{% querystring period=None date_from=None date_to=None %}">{% translate "All time" %}</a>
+              {% for value, label in date_range_form.PERIODS %}
+                <a class="dropdown-item rounded"
+                   href="{% querystring period=value date_from=None date_to=None %}">{{ label }}</a>
+              {% endfor %}
+              <hr class="dropdown-divider" />
+              <form class="px-2 pb-1">
+                {% for name, value in request.GET.items %}
+                  {% if name not in date_range_form.fields %}
+                    <input type="hidden" name="{{ name }}" value="{{ value }}" />
+                  {% endif %}
+                {% endfor %}
+                <div class="mb-2">
+                  <label class="form-label small mb-1" for="id_date_from">{{ date_range_form.date_from.label }}</label>
+                  {{ date_range_form.date_from }}
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small mb-1" for="id_date_to">{{ date_range_form.date_to.label }}</label>
+                  {{ date_range_form.date_to }}
+                </div>
+                <p class="small text-body-secondary mb-2">
+                  {% if count_followups %}
+                    {% translate "By the date follow-ups were written." %}
+                  {% else %}
+                    {% translate "By the date tickets were opened." %}
+                  {% endif %}
+                </p>
+                <button class="btn btn-primary btn-sm w-100" type="submit">{% translate "Apply" %}</button>
+              </form>
+            </div>
+          </div>
         </div>
         {% if can_count_followups %}
           <div class="col-auto">
