@@ -29,7 +29,7 @@ from django.core.exceptions import (
 from django.core.handlers.wsgi import WSGIRequest
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db import transaction
-from django.db.models import Case, F, OuterRef, Q, Subquery, When
+from django.db.models import Case, Exists, F, OuterRef, Q, Subquery, When
 from django.db.models.functions import Coalesce
 from django.forms import HiddenInput, TextInput, inlineformset_factory
 from django.http import (
@@ -1712,16 +1712,35 @@ def get_report_table_and_totals(
     return table, totals
 
 
+OPENING_MESSAGE_MAX_GAP = timedelta(seconds=1)
+
+
 def raise_if_query_cannot_run(queryset):
     queryset.exists()
 
 
-def followups_with_comment(tickets):
-    return (
-        FollowUp.objects.filter(ticket__in=tickets.values("pk"))
-        .exclude(Q(comment__isnull=True) | Q(comment=""))
-        .select_related("user", "ticket__queue")
+def without_system_messages(followups):
+    opened_with_followup = Ticket.objects.filter(
+        Q(pk=OuterRef("ticket")) | Q(merged_to=OuterRef("ticket")),
+        created__gt=OuterRef("date") - OPENING_MESSAGE_MAX_GAP,
+        created__lt=OuterRef("date") + OPENING_MESSAGE_MAX_GAP,
     )
+    escalation_changes = TicketChange.objects.filter(
+        followup=OuterRef("pk"),
+        followup__user__isnull=True,
+        followup__message_id__isnull=True,
+        followup__new_status__isnull=True,
+    )
+    return followups.exclude(Exists(opened_with_followup)).exclude(
+        Exists(escalation_changes)
+    )
+
+
+def followups_with_comment(tickets):
+    followups = FollowUp.objects.filter(ticket__in=tickets.values("pk")).exclude(
+        Q(comment__isnull=True) | Q(comment="")
+    )
+    return without_system_messages(followups).select_related("user", "ticket__queue")
 
 
 def escape_spreadsheet_formula(value):

@@ -1,14 +1,19 @@
 import csv
+import logging
 from datetime import UTC, datetime, timedelta
+from email.message import EmailMessage
 from http import HTTPStatus
 from unittest import mock
 
+from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
 from django.utils import timezone
 
+from helpdesk.email import create_object_from_email_message
+from helpdesk.forms import TicketForm
 from helpdesk.models import FollowUp, Queue, SavedSearch, Ticket
 from helpdesk.query import query_to_base64
 from helpdesk.views.staff import calc_basic_ticket_stats
@@ -495,12 +500,97 @@ class FollowUpCountReportTests(TestCase):
             self._get("userqueue", count="followups")
         for _ in range(5):
             FollowUp.objects.create(
-                ticket=self.other_ticket, user=self.user, comment="More"
+                ticket=self.other_ticket,
+                user=self.user,
+                comment="More",
+                date=datetime(2026, 2, 16, tzinfo=UTC),
             )
         with CaptureQueriesContext(connection) as after:
             self._get("userqueue", count="followups")
 
         self.assertEqual(len(after), len(before))
+
+
+class SystemMessageCountTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_staff_user()
+        cls.queue = Queue.objects.create(
+            title="Accounts", slug="accounts", escalate_days=1
+        )
+
+    def setUp(self):
+        self.client.force_login(self.user)
+
+    def _open(self):
+        form = TicketForm(
+            data={
+                "queue": self.queue.pk,
+                "title": "Locked",
+                "body": "Help",
+                "priority": 3,
+                "submitter_email": "customer@example.com",
+            },
+            queue_choices=[(self.queue.pk, self.queue.title)],
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+        return form.save(user=self.user)
+
+    def _assert_counted(self, expected):
+        url = reverse("helpdesk:run_report", args=["queuestatus"])
+        data = self.client.get(url, {"count": "followups"}).context["data"]
+        self.assertEqual(sum(sum(row[1:]) for row in data), expected)
+
+    def test_opening_messages_are_left_out_after_a_merge(self):
+        ticket, merged = self._open(), self._open()
+        Ticket.objects.filter(pk=ticket.pk).update(
+            created=ticket.created - timedelta(days=5)
+        )
+        ticket.followup_set.update(date=ticket.created - timedelta(days=5))
+        self._assert_counted(0)
+
+        self.client.post(
+            f"{reverse('helpdesk:merge_tickets')}"
+            f"?tickets={ticket.pk}&tickets={merged.pk}",
+            {"chosen_ticket": ticket.pk},
+        )
+
+        self.assertEqual(ticket.followup_set.count(), 2)
+        self._assert_counted(0)
+
+    def test_opening_email_is_left_out(self):
+        message = EmailMessage()
+        message["Message-Id"] = "<1@example.com>"
+        create_object_from_email_message(
+            message=message,
+            ticket_id=None,
+            payload={
+                "body": "Help",
+                "subject": "Locked",
+                "queue": self.queue,
+                "sender_email": "customer@example.com",
+                "priority": 3,
+            },
+            files=[],
+            logger=logging.getLogger("helpdesk"),
+        )
+
+        self.assertEqual(FollowUp.objects.count(), 1)
+        self._assert_counted(0)
+
+    def test_only_escalations_by_the_command_are_left_out(self):
+        ticket = Ticket.objects.create(title="Locked", queue=self.queue)
+        ticket.created -= timedelta(days=5)
+        ticket.save()
+
+        call_command("escalate_tickets", queues=[self.queue.slug])
+
+        self.assertEqual(ticket.followup_set.count(), 1)
+        self._assert_counted(0)
+
+        followup = ticket.followup_set.create(user=self.user, comment="Urgent")
+        followup.ticketchange_set.create(field="Priority", old_value=2, new_value=1)
+        self._assert_counted(1)
 
 
 class ReportDateRangeTests(TestCase):
