@@ -20,7 +20,11 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import redirect_to_login
 from django.contrib.contenttypes.models import ContentType
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import (
+    PermissionDenied,
+    SuspiciousOperation,
+    ValidationError,
+)
 from django.core.handlers.wsgi import WSGIRequest
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Case, F, Q, When
@@ -1780,8 +1784,19 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     queues = HelpdeskUser(request.user).accessible_queues()
     report_queryset = qs.filter(queue__in=queues)
 
-    if request.GET.get("saved_query", None):
-        Query(report_queryset, query_to_base64(query_params))
+    if saved_query:
+        try:
+            matching = Query(
+                HelpdeskUser(request.user), base64query=query_to_base64(query_params)
+            ).get()
+        except (SuspiciousOperation, ValidationError):
+            messages.error(
+                request,
+                _("The saved query “%(title)s” cannot be used to filter reports.")
+                % {"title": saved_query.title},
+            )
+            return HttpResponseRedirect(index_url)
+        report_queryset = report_queryset.filter(pk__in=matching.values("pk"))
 
     # Prepare data
     summarytable = defaultdict(int)
@@ -1879,7 +1894,7 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     # Add total row to table
     total_data = ["Total"]
     for hdr in possible_options:
-        val = totals[hdr]
+        val = totals.get(hdr, 0)
         if report == "daysuntilticketclosedbymonth":
             val = round(val, 2)
         total_data.append(str(val))
