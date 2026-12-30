@@ -1,5 +1,8 @@
 from django.contrib.auth import get_user_model, password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
@@ -316,6 +319,21 @@ class TicketSerializer(BaseTicketSerializer):
         raise ValidationError(ticket_form.errors)
 
     def update(self, instance, validated_data):
-        instance = super().update(instance, validated_data)
-        instance.save_custom_field_values(validated_data)
+        old_status = instance.status
+        with transaction.atomic():
+            instance = super().update(instance, validated_data)
+            instance.save_custom_field_values(validated_data)
+            if instance.status != old_status:
+                self.record_status_change(instance)
         return instance
+
+    def record_status_change(self, ticket):
+        ticket.followup_set.create(
+            date=timezone.now(),
+            title=_("Status changed to %(status)s through the API")
+            % {"status": ticket.get_status_display()},
+            public=False,
+            user=self.context["request"].user,
+            new_status=ticket.status,
+            email_recipients=[],
+        )

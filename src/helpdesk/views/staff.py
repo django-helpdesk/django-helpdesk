@@ -14,7 +14,7 @@ import json
 import re
 from collections import defaultdict
 from copy import deepcopy
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.contrib import messages
@@ -81,8 +81,11 @@ from helpdesk.forms import (
 )
 from helpdesk.lib import (
     get_assignable_users,
+    local_today,
     queue_template_context,
     safe_template_context,
+    start_of_local_day,
+    to_local_time,
 )
 from helpdesk.models import (
     Checklist,
@@ -1740,7 +1743,17 @@ def followups_with_comment(tickets):
     followups = FollowUp.objects.filter(ticket__in=tickets.values("pk")).exclude(
         Q(comment__isnull=True) | Q(comment="")
     )
-    return without_system_messages(followups).select_related("user", "ticket__queue")
+    return (
+        without_system_messages(followups)
+        .select_related("user", "ticket__queue")
+        .only(
+            "date",
+            "user",
+            "ticket__priority",
+            "ticket__status",
+            "ticket__queue__title",
+        )
+    )
 
 
 def escape_spreadsheet_formula(value):
@@ -1763,12 +1776,10 @@ def csv_response(filename, rows):
 
 def filter_by_local_dates(queryset, field, date_from, date_to):
     if date_from:
-        start = timezone.make_aware(datetime.combine(date_from, time.min))
+        start = start_of_local_day(date_from)
         queryset = queryset.filter(**{f"{field}__gte": start})
     if date_to:
-        end = timezone.make_aware(
-            datetime.combine(date_to + timedelta(days=1), time.min)
-        )
+        end = start_of_local_day(date_to + timedelta(days=1))
         queryset = queryset.filter(**{f"{field}__lt": end})
     return queryset
 
@@ -1778,7 +1789,7 @@ def get_opened_and_closed_dates(tickets, date_from, date_to):
     closed_tickets = with_closed_at(tickets.filter(status=Ticket.CLOSED_STATUS))
     return tuple(
         [
-            timezone.localtime(date)
+            to_local_time(date)
             for date in filter_by_local_dates(
                 queryset, field, date_from, date_to
             ).values_list(field, flat=True)
@@ -1788,7 +1799,7 @@ def get_opened_and_closed_dates(tickets, date_from, date_to):
 
 
 def get_report_entries(report_queryset):
-    for item in report_queryset:
+    for item in report_queryset.iterator():
         if isinstance(item, FollowUp):
             author = item.user
             name = (
@@ -1796,9 +1807,9 @@ def get_report_entries(report_queryset):
                 if author
                 else _("No author")
             )
-            yield item.ticket, name, timezone.localtime(item.date)
+            yield item.ticket, name, to_local_time(item.date)
         else:
-            yield item, item.get_assigned_to, timezone.localtime(item.created)
+            yield item, item.get_assigned_to, to_local_time(item.created)
 
 
 def update_summary_tables(report_queryset, report, summarytable, summarytable2):
@@ -1947,8 +1958,8 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     # One period per month, from the first ticket's month to the last one's
     periods = []
     if first_date is not None:
-        first_date = timezone.localtime(first_date)
-        last_date = timezone.localtime(last_date)
+        first_date = to_local_time(first_date)
+        last_date = to_local_time(last_date)
         year, month = first_date.year, first_date.month
         last_period = (last_date.year, last_date.month)
         while (year, month) <= last_period:
@@ -2116,7 +2127,7 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     if request.GET.get("format") == "csv":
         name = f"{report}-followups" if count_followups else report
         return csv_response(
-            f"{name}-{timezone.localdate()}.csv",
+            f"{name}-{local_today()}.csv",
             [column_headings, *table, [total_label, *total_values]],
         )
 
