@@ -8,15 +8,17 @@ forms.py - Definitions of newforms-based forms for creating and maintaining
 """
 
 import logging
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import ClassVar
 
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 
@@ -906,3 +908,66 @@ class CreateChecklistForm(ChecklistForm):
 
 class FormControlDeleteFormSet(forms.BaseInlineFormSet):
     deletion_widget = forms.CheckboxInput(attrs={"class": "form-check-input"})
+
+
+class ReportDateField(forms.DateField):
+    default_validators: ClassVar = [
+        MinValueValidator(date(1900, 1, 1)),
+        MaxValueValidator(date(2999, 12, 31)),
+    ]
+
+    def __init__(self, **kwargs):
+        super().__init__(
+            required=False,
+            input_formats=["%Y-%m-%d"],
+            widget=forms.DateInput(
+                format="%Y-%m-%d",
+                attrs={"type": "date", "class": "form-control form-control-sm"},
+            ),
+            **kwargs,
+        )
+
+
+class ReportDateRangeForm(forms.Form):
+    PERIODS: ClassVar = [
+        ("30d", _("Last 30 days")),
+        ("90d", _("Last 90 days")),
+        ("year", _("This year")),
+    ]
+
+    period = forms.ChoiceField(choices=PERIODS, required=False)
+    date_from = ReportDateField(label=_("From"))
+    date_to = ReportDateField(label=_("To"))
+
+    def clean(self):
+        cleaned_data = super().clean()
+        date_from = cleaned_data.get("date_from")
+        date_to = cleaned_data.get("date_to")
+        if date_from and date_to and date_from > date_to:
+            raise ValidationError(_("The start date must not be after the end date."))
+        return cleaned_data
+
+    def get_range(self):
+        today = timezone.localdate()
+        period = self.cleaned_data["period"]
+        if period == "30d":
+            return today - timedelta(days=29), today
+        if period == "90d":
+            return today - timedelta(days=89), today
+        if period == "year":
+            return today.replace(month=1, day=1), today
+        return self.cleaned_data["date_from"], self.cleaned_data["date_to"]
+
+    def get_range_label(self):
+        period = self.cleaned_data["period"]
+        if period:
+            return dict(self.PERIODS)[period]
+        date_from = self.cleaned_data["date_from"]
+        date_to = self.cleaned_data["date_to"]
+        if date_from and date_to:
+            return f"{date_format(date_from)} – {date_format(date_to)}"
+        if date_from:
+            return _("Since %(date)s") % {"date": date_format(date_from)}
+        if date_to:
+            return _("Until %(date)s") % {"date": date_format(date_to)}
+        return _("All time")

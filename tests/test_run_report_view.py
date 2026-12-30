@@ -6,6 +6,7 @@ from django.db import connection
 from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
+from django.utils import timezone
 
 from helpdesk.models import FollowUp, Queue, SavedSearch, Ticket
 from helpdesk.query import query_to_base64
@@ -415,3 +416,165 @@ class FollowUpCountReportTests(TestCase):
             self._get("userqueue", count="followups")
 
         self.assertEqual(len(after), len(before))
+
+
+class ReportDateRangeTests(TestCase):
+    NOW = datetime(2026, 6, 15, 12, tzinfo=UTC)
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_staff_user()
+        cls.queue = Queue.objects.create(title="Accounts", slug="accounts")
+
+    def setUp(self):
+        self.client.force_login(self.user)
+        patcher = mock.patch("django.utils.timezone.now", return_value=self.NOW)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _ticket(self, *created, **fields):
+        ticket = Ticket.objects.create(title="Ticket", queue=self.queue)
+        Ticket.objects.filter(pk=ticket.pk).update(
+            created=datetime(*created, tzinfo=UTC), **fields
+        )
+        return ticket
+
+    def _get(self, report="queuestatus", **params):
+        return self.client.get(reverse("helpdesk:run_report", args=[report]), params)
+
+    def _count(self, response):
+        return sum(sum(row[1:]) for row in response.context["data"])
+
+    def test_presets(self):
+        for created in (
+            (2026, 6, 15),
+            (2026, 5, 17),
+            (2026, 5, 16, 23, 59),
+            (2026, 3, 18),
+            (2026, 3, 17, 23, 59),
+            (2026, 1, 1),
+            (2025, 12, 31, 23, 59),
+        ):
+            self._ticket(*created)
+
+        for period, expected, label in (
+            ("30d", 2, "Last 30 days"),
+            ("90d", 4, "Last 90 days"),
+            ("year", 6, "This year"),
+            ("", 7, "All time"),
+        ):
+            with self.subTest(period=period):
+                r = self._get(period=period)
+
+                self.assertEqual(self._count(r), expected)
+                self.assertEqual(r.context["date_range_label"], label)
+
+    def test_custom_range_includes_both_days(self):
+        for created in (
+            (2026, 1, 31, 23, 59),
+            (2026, 2, 1),
+            (2026, 2, 28, 23, 59),
+            (2026, 3, 1),
+        ):
+            self._ticket(*created)
+
+        for params, expected in (
+            ({"date_from": "2026-02-01", "date_to": "2026-02-28"}, 2),
+            ({"date_from": "2026-02-01"}, 3),
+            ({"date_to": "2026-02-28"}, 3),
+        ):
+            with self.subTest(params=params):
+                self.assertEqual(self._count(self._get(**params)), expected)
+
+    def test_followups_are_filtered_by_their_own_date(self):
+        ticket = self._ticket(2026, 1, 5)
+        for month in (1, 6):
+            FollowUp.objects.create(
+                ticket=ticket,
+                comment="Hello",
+                date=datetime(2026, month, 10, tzinfo=UTC),
+            )
+
+        r = self._get("queuemonth", count="followups", period="30d")
+
+        self.assertEqual(r.context["headings"][1:], ["2026-6"])
+        self.assertEqual(self._count(r), 1)
+
+    def test_days_until_closed_uses_the_opening_date(self):
+        for month in (1, 6):
+            ticket = self._ticket(2026, month, 1, status=Ticket.CLOSED_STATUS)
+            FollowUp.objects.create(
+                ticket=ticket,
+                new_status=Ticket.CLOSED_STATUS,
+                date=datetime(2026, month, 4, tzinfo=UTC),
+            )
+            Ticket.objects.filter(pk=ticket.pk).update(
+                created=datetime(2026, month, 1, tzinfo=UTC),
+                status=Ticket.CLOSED_STATUS,
+            )
+
+        r = self._get("daysuntilticketclosedbymonth", period="30d")
+
+        self.assertEqual(r.context["headings"][1:], ["2026-6"])
+        self.assertEqual(r.context["data"], [["Accounts", 3.0]])
+
+    def test_dates_follow_the_active_timezone(self):
+        self._ticket(2026, 2, 1, 5)
+
+        with timezone.override("Pacific/Honolulu"):
+            january = self._get(
+                "queuemonth", date_from="2026-01-31", date_to="2026-01-31"
+            )
+            february = self._get("queuemonth", date_from="2026-02-01")
+
+        self.assertEqual(january.context["headings"][1:], ["2026-1"])
+        self.assertEqual(self._count(january), 1)
+        self.assertEqual(self._count(february), 0)
+
+    def test_invalid_range_is_reported_and_dropped(self):
+        self._ticket(2026, 6, 1)
+        for params, message in (
+            (
+                {"date_from": "2026-03-01", "date_to": "2026-02-01"},
+                "The start date must not be after the end date.",
+            ),
+            ({"date_from": "yesterday"}, "Enter a valid date."),
+            ({"date_to": "9999-12-31"}, "Ensure this value is less than"),
+            ({"period": "decade"}, "Select a valid choice."),
+        ):
+            with self.subTest(params=params):
+                r = self._get(count="followups", **params)
+
+                url = reverse("helpdesk:run_report", args=["queuestatus"])
+                self.assertRedirects(
+                    r, f"{url}?count=followups", fetch_redirect_response=False
+                )
+                self.assertContains(self.client.get(r.url), message)
+
+    def test_range_combines_with_a_saved_query(self):
+        other_queue = Queue.objects.create(title="Support", slug="support")
+        self._ticket(2026, 6, 1)
+        self._ticket(2026, 1, 1)
+        self._ticket(2026, 6, 1, queue=other_queue)
+        saved = SavedSearch.objects.create(
+            user=self.user,
+            title="Accounts only",
+            query=query_to_base64({"filtering": {"queue__id__in": [self.queue.pk]}}),
+        )
+
+        r = self._get(saved_query=saved.pk, period="30d")
+
+        self.assertEqual(self._count(r), 1)
+
+    def test_range_is_kept_in_links_and_forms(self):
+        self._ticket(2026, 6, 1)
+        SavedSearch.objects.create(
+            user=self.user, title="Any", query=query_to_base64({})
+        )
+
+        r = self._get(count="followups", period="30d")
+
+        self.assertContains(r, 'href="?period=30d">Tickets')
+        self.assertContains(r, 'href="?count=followups&amp;period=year"')
+        self.assertContains(r, 'name="period" value="30d"', count=1)
+        self.assertContains(r, 'name="count" value="followups"', count=2)
