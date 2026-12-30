@@ -27,7 +27,8 @@ from django.core.exceptions import (
 )
 from django.core.handlers.wsgi import WSGIRequest
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.db.models import Case, F, Q, When
+from django.db.models import Case, F, OuterRef, Q, Subquery, When
+from django.db.models.functions import Coalesce
 from django.forms import HiddenInput, TextInput, inlineformset_factory
 from django.http import (
     Http404,
@@ -1742,14 +1743,13 @@ def update_summary_tables(report_queryset, report, summarytable, summarytable2):
         elif report == "daysuntilticketclosedbymonth":
             metric1 = f"{ticket.queue.title}"
             metric2 = f"{ticket.created.year}-{ticket.created.month}"
-            metric3 = ticket.modified - ticket.created
-            metric3 = metric3.days
+            metric3 = days_to_close(ticket)
 
         else:
             raise ValueError(f'report "{report}" is unrecognized.')
 
         summarytable[metric1, metric2] += 1
-        if metric3 and report == "daysuntilticketclosedbymonth":
+        if report == "daysuntilticketclosedbymonth":
             summarytable2[metric1, metric2] += metric3
 
 
@@ -1797,6 +1797,11 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             )
             return HttpResponseRedirect(index_url)
         report_queryset = report_queryset.filter(pk__in=matching.values("pk"))
+
+    if report == "daysuntilticketclosedbymonth":
+        report_queryset = with_closed_at(
+            report_queryset.filter(status=Ticket.CLOSED_STATUS)
+        )
 
     # Prepare data
     summarytable = defaultdict(int)
@@ -1878,9 +1883,19 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         charttype = "line"
 
     update_summary_tables(report_queryset, report, summarytable, summarytable2)
+    monthly_averages = {}
     if report == "daysuntilticketclosedbymonth":
-        for key in summarytable2:
-            summarytable[key] = round(summarytable2[key] / summarytable[key], 2)
+        monthly_days = defaultdict(int)
+        monthly_tickets = defaultdict(int)
+        for key, days in summarytable2.items():
+            month = key[1]
+            monthly_days[month] += days
+            monthly_tickets[month] += summarytable[key]
+            summarytable[key] = round(days / summarytable[key], 2)
+        monthly_averages = {
+            month: round(days / monthly_tickets[month], 2)
+            for month, days in monthly_days.items()
+        }
 
     header1 = sorted({i for i, _ in summarytable})
 
@@ -1892,15 +1907,16 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
     # in the row, and 'possible_options' are always the 2nd - nth columns.
 
     # Add total row to table
-    total_data = ["Total"]
-    for hdr in possible_options:
-        val = totals.get(hdr, 0)
-        if report == "daysuntilticketclosedbymonth":
-            val = round(val, 2)
-        total_data.append(str(val))
+    if report == "daysuntilticketclosedbymonth":
+        total_label = _("Average")
+        totals = monthly_averages
+        y_label = _("Days")
+    else:
+        total_label = _("Total")
+        y_label = _("Number of tickets")
+    total_data = [total_label] + [str(totals.get(hdr, 0)) for hdr in possible_options]
 
     # Chart.js data
-    y_label = _("Number of tickets")
     labels = possible_options
     datasets = [{"label": row[0], "data": row[1:]} for row in table]
     chart_data = {
@@ -2265,14 +2281,26 @@ def attachment_del(request, ticket_id, attachment_id):
     )
 
 
+def with_closed_at(tickets):
+    last_closing = (
+        FollowUp.objects.filter(ticket=OuterRef("pk"), new_status=Ticket.CLOSED_STATUS)
+        .order_by("-date")
+        .values("date")[:1]
+    )
+    return tickets.annotate(closed_at=Coalesce(Subquery(last_closing), F("modified")))
+
+
+def days_to_close(ticket):
+    return (ticket.closed_at - ticket.created).days
+
+
 def calc_average_nbr_days_until_ticket_resolved(Tickets):
     nbr_closed_tickets = len(Tickets)
     days_per_ticket = 0
     days_each_ticket = []
 
     for ticket in Tickets:
-        time_ticket_open = ticket.modified - ticket.created
-        days_this_ticket = time_ticket_open.days
+        days_this_ticket = days_to_close(ticket)
         days_per_ticket += days_this_ticket
         days_each_ticket.append(days_this_ticket)
 
@@ -2337,7 +2365,7 @@ def calc_basic_ticket_stats(Tickets):
     )
 
     # all closed tickets - independent of user.
-    all_closed_tickets = Tickets.filter(status=Ticket.CLOSED_STATUS)
+    all_closed_tickets = with_closed_at(Tickets.filter(status=Ticket.CLOSED_STATUS))
     average_nbr_days_until_ticket_closed = calc_average_nbr_days_until_ticket_resolved(
         all_closed_tickets
     )

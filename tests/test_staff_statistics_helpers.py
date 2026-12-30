@@ -15,8 +15,8 @@ class StaffStatisticsHelperTests(SimpleTestCase):
     def test_average_resolution_days(self):
         now = timezone.now()
         tickets = [
-            SimpleNamespace(created=now - timedelta(days=2), modified=now),
-            SimpleNamespace(created=now - timedelta(days=6), modified=now),
+            SimpleNamespace(created=now - timedelta(days=2), closed_at=now),
+            SimpleNamespace(created=now - timedelta(days=6), closed_at=now),
         ]
 
         self.assertEqual(
