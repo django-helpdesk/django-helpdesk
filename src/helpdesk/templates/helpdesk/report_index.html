@@ -67,6 +67,7 @@
             {% url 'helpdesk:run_report' report='queuestatus' as queue_status_url %}
             {% url 'helpdesk:run_report' report='queuemonth' as queue_month_url %}
             {% url 'helpdesk:run_report' report='daysuntilticketclosedbymonth' as closed_by_month_url %}
+            {% url 'helpdesk:run_report' report='openedclosedbymonth' as opened_closed_url %}
             <li>
               <a class="dropdown-item"
                  href='{{ queue_priority_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
@@ -89,6 +90,12 @@
               <a class="dropdown-item"
                  href='{{ closed_by_month_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
                 {% translate "Days until ticket closed by Month" %}
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item"
+                 href='{{ opened_closed_url }}{% if saved_query %}?saved_query={{ saved_query }}{% endif %}'>
+                {% translate "Opened vs closed by Month" %}
               </a>
             </li>
           </ul>

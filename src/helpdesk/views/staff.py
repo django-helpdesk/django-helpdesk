@@ -1749,6 +1749,20 @@ def filter_by_local_dates(queryset, field, date_from, date_to):
     return queryset
 
 
+def get_opened_and_closed_dates(tickets, date_from, date_to):
+    tickets = tickets.exclude(status=Ticket.DUPLICATE_STATUS)
+    closed_tickets = with_closed_at(tickets.filter(status=Ticket.CLOSED_STATUS))
+    return tuple(
+        [
+            timezone.localtime(date)
+            for date in filter_by_local_dates(
+                queryset, field, date_from, date_to
+            ).values_list(field, flat=True)
+        ]
+        for queryset, field in ((tickets, "created"), (closed_tickets, "closed_at"))
+    )
+
+
 def get_report_entries(report_queryset):
     for item in report_queryset:
         if isinstance(item, FollowUp):
@@ -1821,6 +1835,7 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         "queuestatus",
         "queuepriority",
         "daysuntilticketclosedbymonth",
+        "openedclosedbymonth",
     )
 
     index_url = reverse("helpdesk:report_index")
@@ -1862,7 +1877,10 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             return HttpResponseRedirect(index_url)
         report_queryset = report_queryset.filter(pk__in=matching.values("pk"))
 
-    can_count_followups = report != "daysuntilticketclosedbymonth"
+    can_count_followups = report not in (
+        "daysuntilticketclosedbymonth",
+        "openedclosedbymonth",
+    )
     count_followups = can_count_followups and request.GET.get("count") == "followups"
     date_field = "created"
     if count_followups:
@@ -1873,18 +1891,26 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             report_queryset.filter(status=Ticket.CLOSED_STATUS)
         )
 
-    report_queryset = filter_by_local_dates(
-        report_queryset, date_field, *date_range_form.get_range()
-    )
+    date_range = date_range_form.get_range()
+    if report == "openedclosedbymonth":
+        opened_dates, closed_dates = get_opened_and_closed_dates(
+            report_queryset, *date_range
+        )
+        all_dates = opened_dates + closed_dates
+        first_date = min(all_dates, default=None)
+        last_date = max(all_dates, default=None)
+    else:
+        report_queryset = filter_by_local_dates(
+            report_queryset, date_field, *date_range
+        )
+        dates = report_queryset.order_by(date_field).values_list(date_field, flat=True)
+        first_date = dates.first()
+        last_date = dates.last()
 
     # Prepare data
     summarytable = defaultdict(int)
     # a second table for more complex queries
     summarytable2 = defaultdict(int)
-
-    dates = report_queryset.order_by(date_field).values_list(date_field, flat=True)
-    first_date = dates.first()
-    last_date = dates.last()
 
     # One period per month, from the first ticket's month to the last one's
     periods = []
@@ -1959,6 +1985,23 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         possible_options = periods
         charttype = "line"
 
+    elif report == "openedclosedbymonth":
+        title = _("Opened vs closed by Month")
+        desc = _(
+            "Tickets opened and closed each month, without duplicates. "
+            "A ticket counts as closed in the month it was last closed."
+        )
+        col1heading = _("Tickets")
+        possible_options = periods
+        charttype = "line"
+
+    if count_followups:
+        date_range_help = _("By the date follow-ups were written.")
+    elif report == "openedclosedbymonth":
+        date_range_help = _("By the date tickets were opened or closed.")
+    else:
+        date_range_help = _("By the date tickets were opened.")
+
     if count_followups:
         desc = {
             "userpriority": _("Follow-ups written by each user, by ticket priority"),
@@ -1970,7 +2013,19 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             "queuemonth": _("Follow-ups in each queue, by month"),
         }[report]
 
-    update_summary_tables(report_queryset, report, summarytable, summarytable2)
+    if report == "openedclosedbymonth":
+        opened_label = _("Opened")
+        closed_label = _("Closed")
+        for label, label_dates in (
+            (opened_label, opened_dates),
+            (closed_label, closed_dates),
+        ):
+            for date in label_dates:
+                summarytable[label, f"{date.year}-{date.month}"] += 1
+        header1 = [opened_label, closed_label] if periods else []
+    else:
+        update_summary_tables(report_queryset, report, summarytable, summarytable2)
+        header1 = sorted({i for i, _ in summarytable})
     monthly_averages = {}
     if report == "daysuntilticketclosedbymonth":
         monthly_days = defaultdict(int)
@@ -1985,8 +2040,6 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
             for month, days in monthly_days.items()
         }
 
-    header1 = sorted({i for i, _ in summarytable})
-
     column_headings = [col1heading] + possible_options
 
     # Prepare a dict to store totals for each possible option
@@ -1999,17 +2052,26 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         total_label = _("Average")
         totals = monthly_averages
         y_label = _("Days")
+    elif report == "openedclosedbymonth":
+        total_label = _("Change in backlog")
+        totals = {
+            month: summarytable[opened_label, month] - summarytable[closed_label, month]
+            for month in periods
+        }
+        y_label = _("Number of tickets")
     else:
         total_label = _("Total")
         y_label = (
             _("Number of follow-ups") if count_followups else _("Number of tickets")
         )
-    total_data = [total_label] + [str(totals.get(hdr, 0)) for hdr in possible_options]
+    total_values = [totals.get(hdr, 0) for hdr in possible_options]
+    total_data = [total_label] + [str(value) for value in total_values]
 
     if request.GET.get("format") == "csv":
         name = f"{report}-followups" if count_followups else report
         return csv_response(
-            f"{name}-{timezone.localdate()}.csv", [column_headings, *table, total_data]
+            f"{name}-{timezone.localdate()}.csv",
+            [column_headings, *table, [total_label, *total_values]],
         )
 
     # Chart.js data
@@ -2035,6 +2097,7 @@ def run_report(request: HttpRequest, report: str) -> HttpResponse:
         "can_count_followups": can_count_followups,
         "count_followups": count_followups,
         "date_range_form": date_range_form,
+        "date_range_help": date_range_help,
         "date_range_label": date_range_form.get_range_label(),
     }
 
