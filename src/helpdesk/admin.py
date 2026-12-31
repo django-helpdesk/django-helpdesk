@@ -1,6 +1,8 @@
 from typing import ClassVar
 
 from django.contrib import admin
+from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from helpdesk import settings as helpdesk_settings
@@ -69,6 +71,19 @@ class TicketAdmin(admin.ModelAdmin):
 
     def time_spent(self, ticket):
         return ticket.time_spent
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if change and "status" in form.changed_data:
+            obj.followup_set.create(
+                date=timezone.now(),
+                title=gettext("Status changed to %(status)s in the Django admin")
+                % {"status": obj.get_status_display()},
+                public=False,
+                user=request.user,
+                new_status=obj.status,
+                email_recipients=[],
+            )
 
 
 class TicketChangeInline(admin.StackedInline):
