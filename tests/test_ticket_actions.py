@@ -1,4 +1,10 @@
+import logging
+import os
+from email.message import EmailMessage
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import ClassVar
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -8,6 +14,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from helpdesk import settings as helpdesk_settings
+from helpdesk.email import extract_email_metadata
 from helpdesk.models import CustomField, Queue, Ticket
 from helpdesk.templatetags.ticket_to_link import num_to_link
 from helpdesk.user import HelpdeskUser
@@ -364,6 +371,73 @@ class TicketActionsTestCase(TestCase):
             list(ticket_1.followup_set.all()), [ticket_1_follow_up, ticket_2_follow_up]
         )
         self.assertEqual(list(ticket_1.ticketcc_set.all()), [ticket_1_cc, ticket_2_cc])
+
+    @patch.dict(
+        os.environ,
+        HELPDESK_FOLLOWUP_WEBHOOK_URLS="",
+        HELPDESK_NEW_TICKET_WEBHOOK_URLS="",
+    )
+    def test_email_reply_to_merged_ticket_reopens_closed_destination_with_attachment(
+        self,
+    ):
+        self.loginUser()
+        customer = "customer@example.com"
+        destination = Ticket.objects.create(
+            **self.ticket_data, submitter_email=customer
+        )
+        source = Ticket.objects.create(
+            queue=self.queue_public, title="Second request", submitter_email=customer
+        )
+        actions_url = reverse("helpdesk:mass_update")
+        selection = self.client.post(
+            actions_url, {"ticket_id": [destination.pk, source.pk], "action": "merge"}
+        )
+        self.assertEqual(selection.status_code, 302)
+        response = self.client.post(selection.url, {"chosen_ticket": destination.pk})
+        self.assertRedirects(
+            response, destination.get_absolute_url(), fetch_redirect_response=False
+        )
+        source.refresh_from_db()
+        self.assertEqual(source.merged_to_id, destination.pk)
+        self.assertEqual(source.status, Ticket.DUPLICATE_STATUS)
+
+        self.client.post(
+            actions_url, {"ticket_id": [destination.pk], "action": "close"}
+        )
+        destination.refresh_from_db()
+        self.assertEqual(destination.status, Ticket.CLOSED_STATUS)
+
+        # Only the original ticket number in the subject identifies the conversation.
+        message = EmailMessage()
+        message["From"] = customer
+        message["To"] = "support@example.com"
+        message["Subject"] = f"Re: {source.ticket} {source.title}"
+        message["Message-ID"] = "<late-reply@example.com>"
+        message.set_content("The issue is back.")
+        image = (
+            Path(__file__).parent / "e2e/fixtures/ticket-attachment.png"
+        ).read_bytes()
+        message.add_attachment(
+            image, maintype="image", subtype="png", filename="error.png"
+        )
+
+        with TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
+            extract_email_metadata(
+                message.as_string(), self.queue_public, logging.getLogger("helpdesk")
+            )
+
+            destination.refresh_from_db()
+            source.refresh_from_db()
+            self.assertEqual(destination.status, Ticket.REOPENED_STATUS)
+            self.assertEqual(source.status, Ticket.DUPLICATE_STATUS)
+            self.assertEqual(source.merged_to_id, destination.pk)
+            self.assertEqual(Ticket.objects.count(), 2)
+            reply = destination.followup_set.get(message_id=message["Message-ID"])
+            self.assertEqual(reply.comment.strip(), "The issue is back.")
+            self.assertFalse(source.followup_set.exists())
+            attachment = reply.followupattachment_set.get()
+            with attachment.file.open("rb") as uploaded:
+                self.assertEqual(uploaded.read(), image)
 
     def test_update_ticket_queue(self):
         """Tests whether user can change the queue in the Respond to this ticket section."""
