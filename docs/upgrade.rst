@@ -105,15 +105,16 @@ currently closed. Previously they ran to the last modification, so any
 activity after closing increased them. Closed tickets without a recorded
 closing still use their last modification date.
 
-Status changes on the Kanban board and through the API are recorded
--------------------------------------------------------------------
+Status changes on the Kanban board, through the API and in the admin are recorded
+---------------------------------------------------------------------------------
 
 Moving a card to another column on the Kanban board now adds a private
 follow-up to the ticket with the new status. Changing a ticket's status with a
-``PUT`` or ``PATCH`` request to ``/api/tickets/<ticket-id>`` does the same. No
-e-mail is sent for these follow-ups, but they appear in the ticket's history
-and in the ``followup_set`` returned by the API. Status changes made these ways
-before upgrading are not added retroactively.
+``PUT`` or ``PATCH`` request to ``/api/tickets/<ticket-id>``, or by editing the
+ticket in the Django admin, does the same. No e-mail is sent for these
+follow-ups, but they appear in the ticket's history and in the ``followup_set``
+returned by the API. Status changes made these ways before upgrading are not
+added retroactively.
 
 Prerequisites
 -------------
