@@ -1007,6 +1007,9 @@ class FollowUp(models.Model):
         verbose_name=_("Ticket"),
     )
 
+    # Keep the source ID even if the merged ticket is later deleted.
+    original_ticket_id = models.IntegerField(null=True, editable=False)
+
     date = models.DateTimeField(_("Date"), default=timezone.now)
 
     title = models.CharField(

@@ -1052,6 +1052,7 @@ def merge_ticket_values(
 def redirect_from_chosen_ticket(
     request, chosen_ticket, tickets, custom_fields
 ) -> HttpResponseRedirect:
+    old_status = chosen_ticket.status
     # Save ticket fields values
     for attribute, __ in TICKET_ATTRIBUTES:
         id_for_attribute = request.POST.get(attribute)
@@ -1097,8 +1098,18 @@ def redirect_from_chosen_ticket(
             if not created:
                 custom_field_value.value = value
                 custom_field_value.save(update_fields=["value"])
-    # Save changes
-    chosen_ticket.save()
+    with transaction.atomic():
+        chosen_ticket.save()
+        if chosen_ticket.status != old_status:
+            chosen_ticket.followup_set.create(
+                date=timezone.now(),
+                title=_("Status changed to %(status)s during a ticket merge")
+                % {"status": chosen_ticket.get_status_display()},
+                public=False,
+                user=request.user,
+                new_status=chosen_ticket.status,
+                email_recipients=[],
+            )
 
     # For other tickets, save the link to the ticket in which they have been merged to
     # and set status to DUPLICATE
@@ -1126,6 +1137,7 @@ def redirect_from_chosen_ticket(
         # Move all followups and update their title to know they
         # come from another ticket
         ticket.followup_set.update(
+            original_ticket_id=Coalesce("original_ticket_id", ticket.pk),
             ticket=chosen_ticket,
             # Next might exceed maximum 200 characters limit
             title=_("[Merged from #%(id)d] %(title)s")
@@ -2503,7 +2515,11 @@ def attachment_del(request, ticket_id, attachment_id):
 
 def with_closed_at(tickets):
     last_closing = (
-        FollowUp.objects.filter(ticket=OuterRef("pk"), new_status=Ticket.CLOSED_STATUS)
+        FollowUp.objects.filter(
+            ticket=OuterRef("pk"),
+            original_ticket_id__isnull=True,
+            new_status=Ticket.CLOSED_STATUS,
+        )
         .order_by("-date")
         .values("date")[:1]
     )
