@@ -86,18 +86,16 @@ test_e2e:
 	$(UV) run --group e2e --no-sync quicktest.py -v 2 tests/e2e
 
 
-#: format - Run the PEP8 formatter.
+#: format - Fix lint errors and format tracked files. Rerun after hooks modify files.
 .PHONY: format
 format:
-	uv tool run ruff check --fix # Fix linting errors
-	uv tool run ruff format # fix formatting errors
+	$(UV) tool run pre-commit run --all-files --hook-stage manual
 
 
-#: checkformat - checks formatting against configured format specifications for the project.
+#: checkformat - Check lint and formatting. The formatter rewrites files and fails on changes.
 .PHONY: checkformat
 checkformat:
-	uv tool run ruff check # linting check
-	uv tool run ruff format --check # format check
+	$(UV) tool run pre-commit run --all-files --show-diff-on-failure
 
 
 #: documentation - Build documentation (Sphinx, README, ...).
