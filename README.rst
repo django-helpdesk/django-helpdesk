@@ -153,13 +153,19 @@ then you can use the normal command after the above step for creating the virtua
  - or depending on your shell it might be:
     . .venv/bin/activate
 
-The project enforces a standardized formatting in the CI/CD pipeline. To ensure you have the correct formatting run::
+To run the same Ruff lint and formatting checks as CI, use::
 
     make checkformat
 
-To auto format any code use this::
+To apply safe lint fixes as well as format the code, use::
 
     make format
+
+Both commands use the Ruff version pinned in ``.pre-commit-config.yaml`` and
+run on files tracked by Git. Add new files with ``git add`` first.
+Even ``make checkformat`` can reformat files. If either command changes a
+file, it exits with a nonzero status. Review the changes and rerun the
+command to verify the result.
 
 Testing
 -------
