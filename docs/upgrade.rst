@@ -1,10 +1,49 @@
 Upgrading
 =========
 
-Your ``django-helpdesk`` installation can be upgraded to the latest version using the release notes below.
+This page lists the changes that may require action when you upgrade
+``django-helpdesk``, by the version that introduced them. Read every section
+newer than the version you are upgrading from. Versions that are not listed have
+no specific instructions.
+
+For the general steps, such as applying migrations, see :doc:`install`. The
+other changes are described in the `release notes
+<https://github.com/django-helpdesk/django-helpdesk/releases>`_.
+
+.. For contributors: only add changes that require action or may break an
+   existing installation. Put them under an "Unreleased" heading above the
+   latest version. When the version is released, rename the heading and link
+   it to its release notes.
+
+Unreleased
+----------
+
+"Days until closed" averages use the closing date
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The averages on the reports page and in the "Days until ticket closed by
+Month" report will change after upgrading. They now run from the date a ticket
+was opened to the date it was last closed, and only include tickets that are
+currently closed. Previously they ran to the last modification, so any
+activity after closing increased them. Closed tickets without a recorded
+closing still use their last modification date.
+
+Status changes on the Kanban board, through the API and in the admin are recorded
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Moving a card to another column on the Kanban board now adds a private
+follow-up to the ticket with the new status. Changing a ticket's status with a
+``PUT`` or ``PATCH`` request to ``/api/tickets/<ticket-id>``, or by editing the
+ticket in the Django admin, does the same. No e-mail is sent for these
+follow-ups, but they appear in the ticket's history and in the ``followup_set``
+returned by the API. Status changes made these ways before upgrading are not
+added retroactively.
+
+`2.6.4 <https://github.com/django-helpdesk/django-helpdesk/releases/tag/v2.6.4>`__
+----------------------------------------------------------------------------------
 
 Comments are no longer Django templates
-----------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Variables such as ``{{ ticket.title }}`` or ``{{ queue.title }}`` still work in
 the comments and pre-set replies of staff members, but filters no longer do: an
@@ -13,8 +52,29 @@ pre-set replies for filters before upgrading.
 
 Comments posted by submitters are stored as typed, variables included.
 
+HELPDESK_STAFF_VIEW_PROTECTOR applies to the REST API
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The staff endpoints of the REST API (tickets, follow-ups, attachments and user
+creation) now run ``HELPDESK_STAFF_VIEW_PROTECTOR`` like the other staff views,
+and answer ``403`` when it returns a redirect. This includes clients that
+authenticate with a token. If your function requires something these clients
+cannot provide, such as a two-factor session, let them through explicitly, for
+example based on ``request.path`` and the account they use. Nothing changes if
+you do not define this setting.
+
+Attachments can only be changed by the author of the follow-up
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Adding an attachment to an existing follow-up, changing it or deleting it is now
+reserved to the author of that follow-up and to superusers, in
+``/api/followups-attachments/`` and on the ticket page. Staff members can still
+read every attachment of the tickets they can access. If an API client manages
+attachments on follow-ups written by other users or received by e-mail, it needs
+a superuser account.
+
 Reopened tickets have dedicated notification templates
-------------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Public updates that reopen a ticket now notify the submitter even without a
 comment. Ticket updates and inbound e-mail replies that reopen a ticket use
@@ -44,15 +104,21 @@ migration keeps the oldest template under its name and renames the others by
 appending ``(duplicate <id>)``. Their contents are kept, so you can review them
 in the admin and delete those you do not need.
 
+`2.6.3 <https://github.com/django-helpdesk/django-helpdesk/releases/tag/v2.6.3>`__
+----------------------------------------------------------------------------------
+
 Knowledge base category descriptions are optional
--------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Categories can now be created and edited without a description. Existing
 descriptions are preserved. Apply the accompanying migration as part of
 the normal upgrade process.
 
+`2.6.2 <https://github.com/django-helpdesk/django-helpdesk/releases/tag/v2.6.2>`__
+----------------------------------------------------------------------------------
+
 Follow-up comments in HTML e-mails are escaped
------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 HTML in a follow-up comment is now escaped in the HTML part of e-mail
 notifications rather than rendered, so a submitter can no longer inject links
@@ -65,29 +131,8 @@ longer shows as ``O&#x27;Brien &amp; Sons``. If your own code or an API client
 displays ``FollowUp.comment`` as HTML, make sure it escapes it, as it already
 had to for the text staff type.
 
-HELPDESK_STAFF_VIEW_PROTECTOR applies to the REST API
------------------------------------------------------
-
-The staff endpoints of the REST API (tickets, follow-ups, attachments and user
-creation) now run ``HELPDESK_STAFF_VIEW_PROTECTOR`` like the other staff views,
-and answer ``403`` when it returns a redirect. This includes clients that
-authenticate with a token. If your function requires something these clients
-cannot provide, such as a two-factor session, let them through explicitly, for
-example based on ``request.path`` and the account they use. Nothing changes if
-you do not define this setting.
-
-Attachments can only be changed by the author of the follow-up
-----------------------------------------------------------------
-
-Adding an attachment to an existing follow-up, changing it or deleting it is now
-reserved to the author of that follow-up and to superusers, in
-``/api/followups-attachments/`` and on the ticket page. Staff members can still
-read every attachment of the tickets they can access. If an API client manages
-attachments on follow-ups written by other users or received by e-mail, it needs
-a superuser account.
-
 Staff reports respect per-queue permissions
--------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 When ``HELPDESK_ENABLE_PER_QUEUE_STAFF_PERMISSION`` is enabled, staff
 reports now include only queues the staff member is authorized to access.
@@ -95,36 +140,11 @@ Public submission alone no longer makes a queue visible in reports.
 Ticket counts, customer statistics, and monthly report periods follow
 the same restriction. Staff without accessible queues see empty reports.
 
-"Days until closed" averages use the closing date
--------------------------------------------------
-
-The averages on the reports page and in the "Days until ticket closed by
-Month" report will change after upgrading. They now run from the date a ticket
-was opened to the date it was last closed, and only include tickets that are
-currently closed. Previously they ran to the last modification, so any
-activity after closing increased them. Closed tickets without a recorded
-closing still use their last modification date.
-
-Status changes on the Kanban board, through the API and in the admin are recorded
----------------------------------------------------------------------------------
-
-Moving a card to another column on the Kanban board now adds a private
-follow-up to the ticket with the new status. Changing a ticket's status with a
-``PUT`` or ``PATCH`` request to ``/api/tickets/<ticket-id>``, or by editing the
-ticket in the Django admin, does the same. No e-mail is sent for these
-follow-ups, but they appear in the ticket's history and in the ``followup_set``
-returned by the API. Status changes made these ways before upgrading are not
-added retroactively.
-
-Prerequisites
--------------
-
-Please consult the Installation instructions for general instructions and tips.
-The tips below are based on modifications of the original installation instructions.
-
+`2.6.0 <https://github.com/django-helpdesk/django-helpdesk/releases/tag/v2.6.0>`__
+----------------------------------------------------------------------------------
 
 Public ticket listing API dates now use ISO 8601
-------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 This is a breaking change for consumers of ``PublicTicketListingSerializer``.
 The ``created`` and ``due_date`` fields now return ISO 8601 timestamps, such as
@@ -135,9 +155,11 @@ If you consume this API, you will need to parse the ISO 8601 and render
 human-readable dates in the user's language and timezone yourself,
 using e.g. ``Intl.RelativeTimeFormat``.
 
+`2.4.0 <https://github.com/django-helpdesk/django-helpdesk/releases/tag/v2.4.0>`__
+----------------------------------------------------------------------------------
 
 Form rendering no longer needs django-bootstrap4-form
------------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ``django-bootstrap4-form`` has been removed. It emitted Bootstrap 3 markup
 (``form-group``, ``control-label``, ``has-error``, ``<div class="checkbox">``),
@@ -155,9 +177,8 @@ If you have overridden ``user_settings.html``, ``edit_ticket.html`` or
     {% load bootstrap5_form %}
     {% bootstrap5_form form %}
 
-
 Optional integrations are no longer installed by default
---------------------------------------------------------
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Two packages used to be installed with every copy of django-helpdesk even though
 the project itself never imports them, and neither is needed for a default
@@ -188,19 +209,3 @@ submissions stop being spam checked, rather than anything raising.
 is listed in ``INSTALLED_APPS``, which is what our own installation
 instructions suggest, so making it optional would stop a documented
 configuration from starting at all. It stays a hard dependency.
-
-
-0.2 -> 0.3
-----------
-
-- Under ``INSTALLED_APPS``, ``bootstrapform`` needs to be replaced with ``bootstrap4form``
-
-- Unless turning off ``pinax_teams``, add the following to ``INSTALLED_APPS`` for ``pinax_teams``::
-
-    "account",
-    "pinax.invitations",
-    "pinax.teams",
-    "reversion",
-
-
-- If using ``send_templated_mail``, then it now needs to be imported from ``helpdesk.templated_email``
