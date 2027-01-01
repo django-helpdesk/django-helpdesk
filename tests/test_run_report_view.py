@@ -11,6 +11,7 @@ from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import resolve, reverse
 from django.utils import timezone
+from freezegun import freeze_time
 
 from helpdesk.email import create_object_from_email_message
 from helpdesk.forms import TicketForm
@@ -280,6 +281,109 @@ class DaysUntilClosedReportTests(TestCase):
         return self.client.get(
             reverse("helpdesk:run_report", args=["daysuntilticketclosedbymonth"])
         ).context
+
+    def _merge(self, main, other, *, use_other_status=False):
+        self.client.force_login(self.user)
+        Ticket.objects.filter(pk=other.pk).update(
+            submitter_email=f"ticket-{other.pk}@example.com"
+        )
+        url = reverse("helpdesk:merge_tickets")
+        response = self.client.post(
+            f"{url}?tickets={main.pk}&tickets={other.pk}",
+            {
+                "chosen_ticket": main.pk,
+                "get_status_display": other.pk if use_other_status else main.pk,
+            },
+        )
+        self.assertRedirects(
+            response, main.get_absolute_url(), fetch_redirect_response=False
+        )
+
+    def test_merge_keeps_the_main_ticket_closing_date_in_reports(self):
+        main = self._ticket(self.accounts, closed_after=[10])
+        other = self._ticket(self.accounts, closed_after=[90])
+        self._merge(main, other)
+
+        self.assertEqual(main.followup_set.count(), 2)
+        self.assertEqual(self._report()["data"], [["Accounts", 10.0]])
+        stats = calc_basic_ticket_stats(Ticket.objects.all())
+        self.assertEqual(stats["average_nbr_days_until_ticket_closed"], 10)
+        monthly = self.client.get(
+            reverse("helpdesk:run_report", args=["openedclosedbymonth"])
+        ).context
+        self.assertEqual(monthly["headings"][1:], ["2026-3"])
+        self.assertEqual(monthly["data"][1], ["Closed", 1])
+
+    @freeze_time("2026-06-18")
+    def test_merge_closes_a_reopened_ticket_on_the_merge_date(self):
+        main = self._ticket(
+            self.accounts, closed_after=[10], status=Ticket.REOPENED_STATUS
+        )
+        other = self._ticket(self.accounts, closed_after=[90])
+        self._merge(main, other, use_other_status=True)
+
+        self.assertEqual(self._report()["data"], [["Accounts", 100.0]])
+        closing = main.followup_set.get(date=timezone.now())
+        self.assertEqual(closing.new_status, Ticket.CLOSED_STATUS)
+        self.assertIsNone(closing.original_ticket_id)
+        self.assertEqual(closing.user, self.user)
+        self.assertFalse(closing.public)
+        self.assertEqual(closing.email_recipients, [])
+
+    def test_later_activity_does_not_change_a_merge_closing_date(self):
+        main = self._ticket(self.accounts, status=Ticket.OPEN_STATUS)
+        other = self._ticket(self.accounts, closed_after=[90])
+        with freeze_time("2026-06-18"):
+            self._merge(main, other, use_other_status=True)
+
+        with freeze_time("2026-06-28"):
+            main.refresh_from_db()
+            main.followup_set.create(comment="A later note")
+            self.assertEqual(self._report()["data"], [["Accounts", 100.0]])
+
+    def test_merge_records_a_change_to_a_non_closed_status(self):
+        main = self._ticket(self.accounts, closed_after=[10])
+        other = self._ticket(self.accounts, status=Ticket.OPEN_STATUS)
+        self._merge(main, other, use_other_status=True)
+
+        change = main.followup_set.get(new_status=Ticket.OPEN_STATUS)
+        self.assertFalse(change.public)
+        self.assertIsNone(change.original_ticket_id)
+
+    @freeze_time("2026-03-30")
+    def test_closing_again_after_a_merge_counts_the_new_closing(self):
+        main = self._ticket(self.accounts, closed_after=[10])
+        other = self._ticket(self.accounts, closed_after=[5])
+        self._merge(main, other)
+        self.assertEqual(self._report()["data"], [["Accounts", 10.0]])
+
+        for status in (Ticket.REOPENED_STATUS, Ticket.CLOSED_STATUS):
+            response = self.client.post(
+                reverse("helpdesk:kanban_update", args=[main.pk]),
+                {"status": status},
+                content_type="application/json",
+            )
+            self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertEqual(self._report()["data"], [["Accounts", 20.0]])
+
+    def test_repeated_merges_keep_the_original_ticket_on_followups(self):
+        first = self._ticket(self.accounts, closed_after=[90])
+        second = self._ticket(self.accounts, closed_after=[30])
+        main = self._ticket(self.accounts, closed_after=[10])
+        first_closing = first.followup_set.get()
+        second_closing = second.followup_set.get()
+        self._merge(second, first)
+        self._merge(main, second)
+
+        self.assertEqual(
+            main.followup_set.get(pk=first_closing.pk).original_ticket_id, first.pk
+        )
+        self.assertEqual(
+            main.followup_set.get(pk=second_closing.pk).original_ticket_id, second.pk
+        )
+        first.delete()
+        second.delete()
+        self.assertEqual(self._report()["data"], [["Accounts", 10.0]])
 
     def test_activity_after_closing_is_ignored(self):
         self._ticket(self.accounts, closed_after=[3], modified_after=50)

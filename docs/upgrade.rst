@@ -28,6 +28,12 @@ currently closed. Previously they ran to the last modification, so any
 activity after closing increased them. Closed tickets without a recorded
 closing still use their last modification date.
 
+For merges made after upgrading, reports ignore closing dates from tickets
+merged into the main ticket. If the merge changes the main ticket's status,
+its history includes a private follow-up recording that change. Earlier
+merges did not record which ticket each follow-up came from, so the migration
+cannot reliably correct their closing dates.
+
 Status changes on the Kanban board, through the API and in the admin are recorded
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
