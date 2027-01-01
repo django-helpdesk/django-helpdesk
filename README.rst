@@ -8,7 +8,7 @@ django-helpdesk - A Django powered ticket tracker for small businesses.
 .. image:: https://coveralls.io/repos/github/django-helpdesk/django-helpdesk/badge.svg?branch=main
   :target: https://coveralls.io/github/django-helpdesk/django-helpdesk?branch=main
 
-Copyright 2009-2026 Ross Poulton and django-helpdesk contributors. All Rights Reserved.
+Copyright 2009-2027 Ross Poulton and django-helpdesk contributors. All Rights Reserved.
 See LICENSE for details.
 
 django-helpdesk was formerly known as Jutda Helpdesk, named after the
